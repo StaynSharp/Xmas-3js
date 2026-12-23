@@ -23,6 +23,7 @@ const copy = {
     map: 'Global map',
     guideEyebrow: 'THREE WAYS TO SEND A WISH',
     guideTitle: 'Choose how to send it.',
+    craftLine: '100% procedural Three.js · Zero 3D model files · 155+ city skylines · Zero stored messages · Open source',
     privacyTitle: 'A quiet promise',
     privacyLead: 'Your words live only inside the link you share—never on our servers.',
     privacyToggle: 'Privacy details',
@@ -53,6 +54,7 @@ const copy = {
     map: '星光地图',
     guideEyebrow: '冬夜心意',
     guideTitle: '选一种方式，把想念寄出去',
+    craftLine: '100% 代码实时绘制 Three.js · 零 3D 模型文件 · 155+ 城市地标 · 零消息存库 · MIT 开源',
     privacyTitle: '一个安静的承诺',
     privacyLead: '你的祝福只藏在链接本身，我们不留存任何姓名、联系人或信件正文。',
     privacyToggle: '查看隐私细则',
@@ -183,6 +185,8 @@ function template(language) {
           </a>
         </div>
       </section>
+
+      <p class="welcome__craft">${esc(text.craftLine)}</p>
 
       <aside class="welcome__privacy">
         <div class="welcome__privacy-box">

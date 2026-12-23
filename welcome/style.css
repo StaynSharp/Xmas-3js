@@ -192,6 +192,12 @@
 .welcome__cta b { font-size: 16px; font-weight: 400; transition: transform .2s ease; }
 .welcome__experience:hover .welcome__cta b { transform: translate(3px, -3px); }
 
+/* Craft proof strip */
+.welcome__craft {
+  width: min(100% - 36px, 1180px); margin: 0 auto 8px;
+  color: #9cb3cc; font: 500 13px/1.6 system-ui, sans-serif; letter-spacing: .02em;
+}
+
 /* Privacy */
 .welcome__privacy { width: min(100% - 36px, 1180px); margin: 0 auto; padding: 24px 0 36px; }
 .welcome__privacy-box {
@@ -231,7 +237,7 @@ body:has(.welcome) #language { display: none; }
 #app:has(.welcome) { max-width: none; }
 
 @media (min-width: 820px) {
-  .welcome__nav, .welcome__choose, .welcome__privacy, .welcome__footer { width: min(88%, 1180px); }
+  .welcome__nav, .welcome__choose, .welcome__craft, .welcome__privacy, .welcome__footer { width: min(88%, 1180px); }
   .welcome__hero {
     min-height: max(760px, 100svh); justify-content: center;
     padding: 120px max(6%, calc((100vw - 1180px) / 2)) 80px;
