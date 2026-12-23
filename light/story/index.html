@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Little Light — A Christmas story by Staynsharp</title>
+<meta name="description" content="How a heart drawn by hand became a snowflake, and a name appeared in the lights of a Christmas tree.">
+<link rel="stylesheet" href="../../story/style.css">
+<style>
+.sky{background:radial-gradient(ellipse at 72% 48%,#235376,#0a2340 42%,#050f22 80%)}
+.demo{position:absolute;right:7%;width:min(45vw,65vh);top:48%;transform:translateY(-50%);text-align:center;font:14px system-ui;color:#ffdfa7}
+canvas{display:block;width:100%;aspect-ratio:1;filter:drop-shadow(0 0 8px #99eaff88)}
+input{display:block;width:62%;margin:6px auto;accent-color:#ffe1a5;cursor:pointer;height:32px}
+article+article{margin:72px auto 0;border-top:1px solid #dccfb9;padding-top:60px}
+nav{position:relative;z-index:2}
+@media(max-width:760px){
+header{height:max(810px,100svh)}
+header .demo{width:min(90%,360px);right:50%;transform:translateX(50%);top:auto;bottom:11%}
+header .intro,html:lang(zh-Hans) header .intro{top:13%}
+header h1 i{display:inline}
+header h1{font-size:clamp(44px,12vw,68px)}
+.sky{background:radial-gradient(ellipse at 50% 64%,#225372,#071632 66%)}
+}
+</style>
+<header>
+<div class="sky"><div id="snow"></div></div>
+<nav><a class="brand" href="https://staynsharp.com/">Stay<span>n</span>sharp</a><a id="lang" href="?lang=zh">中文</a><a class="send" href="../" data-zh="画一片雪花 ↗">Draw a snowflake ↗</a></nav>
+<div class="intro">
+<small data-zh="圣诞手记　 /　 2026">A CHRISTMAS STORY　 /　 2026</small>
+<h1 data-zh="一束小小的光">A Little <i>Light</i></h1>
+<p data-zh="我画了一颗有点歪的心。等它变成雪花，那一点歪，竟然还在。">I drew a slightly crooked heart. When it turned into a snowflake, I could still see the wobble.</p>
+</div>
+<div class="demo"><canvas width="960" height="960" aria-hidden="true"></canvas>
+<label><span data-zh="向左滑，找出最初那颗心">Slide left to find the first heart</span>
+<input type="range" min="1" max="6" value="6"></label></div>
+<a class="read" href="#story" data-zh="往下读 ↓">Read the story ↓</a>
+</header>
+<main id="story">
+<article>
+<small data-zh="01　 /　 想念">01　 /　 A FRIEND</small>
+<h2 data-zh="一年一次，还是会想你。">Once a year, every year.</h2>
+<p data-zh="每年圣诞，我都会给一位很想念的朋友发条消息。有时候，整整一年没见，打完「圣诞快乐」四个字，手指还停在发送键上。">Every Christmas I send a message to a friend I miss. Sometimes a whole year has gone by since we last saw each other. I type “Merry Christmas” and my thumb hovers over Send.</p>
+<p data-zh="见了面，大概拍一下肩膀就够了。隔着一块屏幕，这一下该怎么送过去？">If we were in the same room, I’d probably just give them a squeeze on the shoulder. How do you send that through a screen?</p>
+</article>
+<article>
+<small data-zh="02　 /　 笔迹">02　 /　 THE DRAWING</small>
+<h2 data-zh="再让我画一笔。">Just one more stroke.</h2>
+<p data-zh="第一版里，手指一离开屏幕，雪花就开了。试着画张笑脸，你就知道哪里不对了。才画完一只眼睛，圣诞祝福已经做好了。">In the first version, the snowflake bloomed the instant you lifted your finger. Try drawing a smiley face that way. By the time you’ve finished one eye, your Christmas greeting is ready.</p>
+<p data-zh="现在你可以慢慢画。补上另一只眼睛，添个笑，再给它戴顶帽子。等你觉得画好了，画里的每一笔才会绕着中心重复六次，长出细细的冰晶。">Now there’s time for the other eye, a smile, maybe a hat. When you’re ready, each stroke repeats six times around a centre and little branches of ice grow alongside it.</p>
+</article>
+<article>
+<small data-zh="03　 /　 灯光">03　 /　 THE LIGHTS</small>
+<h2 data-zh="在树上，我藏了你的名字。">I hid your name in the tree.</h2>
+<p data-zh="点亮圣诞树，等镜头慢慢拉远。试着左右拖一下，名字就散成了灯。松开手，远近不同的金色光点又排成了熟悉的几个字。">Light the tree and let the camera pull back. Drag a finger sideways and the letters scatter. Let go, and hundreds of little lights at different depths line up to spell your name again.</p>
+<p data-zh="我和 Codex 一起用 Three.js 做了这棵树。手机在你打开链接时画出枝叶和灯光，连《铃儿响叮当》也是浏览器一声声敲出来的。">I built the tree with Codex and Three.js. Your phone draws the branches and lights as you open the link. Even the little bells playing “Jingle Bells” are sounds your browser makes, one note at a time.</p>
+<p data-zh="名字亮起来以后，往下看一点。那片小小的雪花还挂在那里。">Once your name lights up, look just below it. The little snowflake is still there.</p>
+</article>
+</main>
+<footer><small>✦</small><h2 data-zh="你想把这片雪花送给谁？">Who would you draw one for?</h2>
+<p data-zh="歪一点也没关系。">A little wobble is welcome.</p>
+<a class="send" href="../" data-zh="画一片雪花 ↗">Draw a snowflake ↗</a>
+<aside>Staynsharp　 /　 Iterate. Learn. Stay Sharp.</aside></footer>
+<script>
+const lang=new URLSearchParams(location.search).get('lang') || (navigator.language.startsWith('zh')?'zh':'en')
+if(lang==='zh'){
+ document.documentElement.lang='zh-Hans'
+ document.title='一束小小的光 · Staynsharp 圣诞手记'
+ document.querySelectorAll('[data-zh]').forEach(el=>el.textContent=el.dataset.zh)
+ const toggle=document.querySelector('#lang')
+ toggle.href='?lang=en'
+ toggle.textContent='English'
+}
+document.querySelectorAll('.send').forEach(a=>a.search='?lang='+lang)
+for(let i=0;i<95;i++){
+ const dot=document.createElement('i')
+ const size=1+Math.random()*2
+ dot.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;opacity:'+Math.random()+';animation-duration:'+(12+Math.random()*18)+'s;animation-delay:-'+Math.random()*30+'s'
+ document.querySelector('#snow').append(dot)
+}
+</script>
+<script type="module">
+import * as T from '../../assets/three.module.js'
+import {crystal} from '../crystal.js'
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),alpha:true,antialias:true})
+const camera=new T.OrthographicCamera(-1.06,1.06,1.06,-1.06,.1,10)
+camera.position.z=3
+const scene=new T.Scene()
+const heart=Array.from({length:121},(_,i)=>{
+ const t=i*Math.PI/60
+ return [16*Math.sin(t)**3,13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2*Math.sin(t)].map(value=>value/20)
+})
+const flake=crystal(T,heart)
+scene.add(flake)
+const slider=document.querySelector('input')
+function draw(){
+ const count=Number(slider.value)
+ flake.rotation.z=Math.PI/2
+ flake.children.forEach(part=>{
+   if(part.geometry.type==='IcosahedronGeometry'){part.visible=count>1;return}
+   const vertices=part.geometry.attributes.position.count
+   part.geometry.setDrawRange(0,Math.round(vertices/6)*count)
+   if(part.isPoints)part.material.size=5
+   if(part.isLineSegments && part.material.color.getHex()===0xffd477)return
+   part.visible=count>1||part.isPoints
+ })
+ renderer.render(scene,camera)
+}
+slider.oninput=draw
+draw()
+</script>
+</html>

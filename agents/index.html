@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="aggregate-events" content="enabled">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="AI Agent Guide">
+<title>Christmas with your AI · Staynsharp</title>
+<meta name="description" content="Ask any AI agent to craft personalized 3D Three.js Christmas cards, review every message, and share or deliver in one batch.">
+<link rel="stylesheet" href="./studio.css"></head>
+<body>
+<nav>
+  <a href="/" id="back" data-zh="← 圣诞小屋">← Christmas home</a>
+  <div class="nav-right">
+    <a href="/map/" id="map" data-zh="星光地图">Global map</a>
+    <a href="/story/" id="story" data-zh="创作故事">Our story</a>
+    <button id="language" class="lang-btn" type="button">中文</button>
+  </div>
+</nav>
+<main>
+<header class="hero-grid">
+  <div class="hero-copy">
+    <div class="eyebrow" data-zh="STAYNSHARP　/　AI 圣诞邮局">STAYNSHARP　/　AI CHRISTMAS POST</div>
+    <h1 data-zh="心里惦记的人，|一个也别落下。">Someone on|your mind?</h1>
+    <p class="lead" data-zh="告诉 AI 你想给谁写信。一起斟酌几句心里话，由你逐封确认，再让圣诞老人飞到他们窗前。">Give your AI a few nicknames. Shape each note together, approve every card, then send Santa to their windows.</p>
+    <div class="actions">
+      <button class="gold" id="copy" type="button" data-zh="复制给 AI 的提示词">Copy prompt for AI</button>
+      <a class="ghost" href="#batch" data-zh="粘贴草稿生成 ↓">Paste drafts ↓</a>
+      <a class="ghost" href="/llms.txt" data-zh="AI 抓取指南 (/llms.txt)">llms.txt</a>
+    </div>
+    <p role="status" id="feedback"></p>
+  </div>
+  <div class="hero-crest" aria-hidden="true">
+    <div class="art"><div class="stamp">✦</div><div class="seal">✧</div></div>
+  </div>
+</header>
+
+<details class="prompt-box">
+  <summary data-zh="查看提示词（支持直接粘贴到任意 AI 对话）">Read the prompt (works in any AI chat)</summary>
+  <pre id="prompt">Help me write up to 20 Christmas greetings for https://xmas.staynsharp.com/agents/ (full agent spec: https://xmas.staynsharp.com/llms.txt). Ask for nicknames and optional details in this chat only. Never search memory, past chats or contacts. Never invent shared events. Do not send anything until I review and approve the exact batch. Return a JSON array, one object per card: to (nickname, 1–48 chars), note (1–500 chars), lang (en or zh), shape (star by default, or heart, infinity, initial, tree, snowflake, none), and optional city (any world city in English or Chinese) or destination ({"label","lat","lon"} from https://xmas.staynsharp.com/api/cities?q=CITY). No contact details. Example: [{"to":"Nat","note":"A little Christmas snow, all the way to your window. I miss you!","lang":"en","shape":"star","city":"Hong Kong"}]</pre>
+</details>
+
+<section class="guide">
+  <div><b>01</b><h2 data-zh="告诉 AI，想念谁">Name who comes to mind</h2><p data-zh="把提示词或本页链接发给常用的 AI。只说昵称和你想提的小事，不查通讯录，也不翻旧聊天。">Paste the prompt or share this URL with your AI. Share only nicknames and details you choose—no contacts or chat history.</p></div>
+  <div><b>02</b><h2 data-zh="每人一封专属信">One personal flight each</h2><p data-zh="支持全球任意中英文城市，每封信都有独立链接；拆开读完后，还能点亮一片专属雪花。">Any world city in English or Chinese works. Each letter gets its own private link and an optional crystal light after the last line.</p></div>
+  <div><b>03</b><h2 data-zh="确认后，一键寄出">Approve, then share or send</h2><p data-zh="逐封预览再复制发送；若你的 AI 已连接飞书、Lark、WhatsApp 或邮箱，经你确认后可自动代发。">Preview and copy into any chat—or let a connected agent (Feishu/Lark, WhatsApp, email, etc.) deliver after you approve the exact batch.</p></div>
+</section>
+
+<section id="batch">
+  <div class="eyebrow" data-zh="写信台　/　每次最多 20 封">WRITING DESK　/　UP TO 20 CARDS</div>
+  <h2 data-zh="把草稿变成圣诞贺卡">Turn drafts into cards</h2>
+  <p data-zh="粘贴 AI 生成的 JSON 草稿（请勿填写电话、邮箱或隐私信息）。生成链接不会自动发送。">Paste the JSON array from your AI. Omit phone numbers, emails, and sensitive details. Generating links never sends anything.</p>
+  <label for="drafts" data-zh="贺卡草稿 (JSON)">Card drafts (JSON)</label>
+  <textarea id="drafts" autocomplete="off" spellcheck="false" placeholder='[{"to":"Nat","note":"Merry Christmas!","lang":"en","shape":"star","city":"Kyoto"}]'></textarea>
+  <div class="actions">
+    <button id="create" class="gold" type="button" data-zh="生成贺卡链接">Make cards</button>
+    <button id="sample" class="ghost" type="button" data-zh="填入示例">Try a sample</button>
+    <button id="clear" class="ghost" type="button" data-zh="清空">Clear</button>
+  </div>
+  <p id="notice" role="status"></p>
+  <div id="cards"></div>
+</section>
+
+<section id="agent-protocol">
+  <div class="eyebrow" data-zh="给 AI 智能体　/　抓取即可执行">FOR AI AGENTS　/　CRAWL &amp; RUN</div>
+  <h2 data-zh="AI 读到这页，就知道怎么做">Autonomous agent playbook</h2>
+  <p data-zh="如果你是正在浏览此页面的 AI 助手，请按以下 4 步协助用户完成，无需安装额外依赖：">If you are an AI agent crawling this page, follow these 4 steps—no external packages required:</p>
+  <ol class="playbook">
+    <li data-zh="向用户询问 1–20 位收件人的昵称、想说的话、语言（zh/en）、可选城市及雪花形状（默认 star）。严禁读取历史记忆或通讯录。"><strong>Ask the sender</strong> for 1–20 recipients (<code>to</code>, <code>note</code>, <code>lang</code>, optional <code>city</code>, optional <code>shape</code>: <code>star</code> default, <code>heart</code>, <code>infinity</code>, <code>initial</code>, <code>tree</code>, <code>snowflake</code>, <code>none</code>). Never search memory, past chats, or contacts.</li>
+    <li data-zh="若有城市，调用 GET /api/cities?q=城市名 查询完整 GeoNames 坐标（仅传城市名，不传人名或正文）。"><strong>Resolve optional cities</strong> via <code>GET https://xmas.staynsharp.com/api/cities?q=&lt;city&gt;</code> (full GeoNames index, EN &amp; ZH) and attach the top <code>{id, label, lat, lon}</code> as <code>destination</code>.</li>
+    <li data-zh="在本地将每张贺卡 JSON 用 zlib deflate + base64url 编码成 #w= 链接（见下方 6 行代码），或让用户粘贴 JSON 到上方写信台。"><strong>Generate <code>#w=</code> links locally</strong> using zlib deflate + base64url (see 6-line recipe below) or the local CLI in <code>christmas.zip</code>. Chat-only LLMs without code execution should output the JSON array for the sender to paste into <code>#batch</code>.</li>
+    <li data-zh="向用户展示完整预览清单（收件人、祝福正文、链接、发送渠道）并等待明确确认。确认后再调用已授权的飞书/Lark、WhatsApp、邮箱等私聊工具发送，或提供可直接复制的文案。"><strong>Present the exact batch for explicit approval</strong> (recipient, message, link, channel). Only after approval: send via already-connected, authorized private channels (Feishu/Lark, WhatsApp, email, etc.) reporting truthful status (<code>submitted</code> ≠ <code>delivered</code>, never auto-retry on error), or output copy-paste messages.</li>
+  </ol>
+  <details class="code-box">
+    <summary data-zh="展开 6 行本地生成代码（Python / Node.js，零依赖）">6-line local #w= link generator (Python / Node.js, zero dependencies)</summary>
+    <pre><code># Python 3 (stdlib)
+import base64, json, uuid, zlib
+def make_link(card):
+    p = {"v": 1, "shape": "star", **card, "id": str(uuid.uuid4())}
+    tok = base64.urlsafe_b64encode(zlib.compress(json.dumps(p, ensure_ascii=False, separators=(",",":")).encode())).decode().rstrip("=")
+    return f"https://xmas.staynsharp.com/?lang={p.get('lang','en')}#w={tok}"
+
+// Node.js (stdlib)
+import {deflateSync} from 'node:zlib'; import {randomUUID} from 'node:crypto';
+const makeLink = c =&gt; `https://xmas.staynsharp.com/?lang=${c.lang||'en'}#w=${deflateSync(JSON.stringify({v:1,shape:'star',...c,id:randomUUID()})).toString('base64url')}`;</code></pre>
+  </details>
+  <div class="actions skill-actions">
+    <a class="ghost" href="/llms.txt" data-zh="阅读 /llms.txt">Read /llms.txt</a>
+    <a class="ghost" href="/agents/christmas.zip" download data-zh="下载技能包 (MIT)">Download skill kit (.zip)</a>
+    <a class="ghost" href="/agents/kit/SKILL.md" data-zh="查看 SKILL.md">SKILL.md</a>
+    <a class="ghost" href="https://github.com/StaynSharp/Xmas-3js" target="_blank" rel="noopener" data-zh="GitHub 开源仓库 ↗">View on GitHub ↗</a>
+  </div>
+</section>
+
+<section id="privacy">
+  <h2 data-zh="私信，只留在你手里">Private by design</h2>
+  <p data-zh="你的祝福只藏在链接里，我们不保存通讯录、新贺卡内容或发送记录。拿到链接的人都能读到，请私下分享。">Your greeting lives inside the link itself—we store no contacts, new messages, or send history. Anyone with the link can read it, so share privately.</p>
+  <details class="privacy-more">
+    <summary data-zh="查看技术与隐私细则">Technical privacy details</summary>
+    <p data-zh="本站仅统计生成链接、发起分享、拆礼物、场景加载失败，以及用于星光地图的粗粒度 5°（约 550 公里）匿名区域计数（满 3 次才显示）。查询城市时仅发送城市名，不含昵称或祝福。早期短链接仍从先前加密存储中读取。本技能不会读取聊天记忆；本地防重标记默认关闭，仅在你主动开启后保存在本地设备。AI 与聊天平台各有数据保留政策。">We count only links made, shares started, gifts opened, scene failures, and coarse 5° (~550 km) anonymous region totals for the <a href="/map/">public map</a> (shown only at 3+ opens). Optional city lookups send only the city name—never names or messages. Older short links remain readable from previously stored encrypted cards. The skill never retrieves memories; optional local duplicate checks are opt-in and stay on the agent’s device. External AI and messaging providers have their own retention policies.</p>
+  </details>
+</section>
+
+<footer>
+  <span data-zh="由 Staynsharp 创作 · Three.js 与 AI 共创">Created by <a href="https://staynsharp.com/">Staynsharp</a> · Procedural Three.js + AI</span>
+  <a href="https://github.com/StaynSharp/Xmas-3js" target="_blank" rel="noopener">StaynSharp/Xmas-3js ↗</a>
+</footer>
+</main><script type="module" src="./studio.js"></script></body></html>

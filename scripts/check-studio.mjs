@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.argv[2]||'http://127.0.0.1:8799/';
+const out='../../outputs/christmas-release';
+await mkdir(out,{recursive:true});
+const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']});
+try{
+ const p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ p.setDefaultTimeout(25000);
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('request',r=>{
+  if(r.url().includes('/api/gifts')||r.url().includes('TestOnly')||r.postData())errors.push('unexpected payload');
+ });
+ if(base.startsWith('https:'))await p.route('**/api/event/**',route=>route.fulfill({status:204}));
+ const shot=async n=>p.screenshot({path:out+'/'+n+'.png'});
+ await p.goto(base+'agents/?lang=zh');await p.waitForSelector('html[lang="zh"]');await shot('agent-zh');
+ await p.click('#sample');await p.click('#create');await p.waitForSelector('article a');assert.equal(await p.locator('article').count(),2);
+ const urls=await p.locator('article a').evaluateAll(nodes=>nodes.map(a=>a.href));
+ assert.ok(urls[1].includes('?lang=zh#w='));
+ const arr=Array.from({length:21},(_,i)=>({to:'TestOnly'+i,note:'TestOnly!',lang:'en'}));
+ await p.fill('#drafts',JSON.stringify(arr));await p.click('#create');assert.equal(await p.locator('article').count(),0);
+ await p.fill('#drafts',JSON.stringify(arr.slice(1)));await p.click('#create');await p.waitForSelector('article:nth-child(20)');
+ assert.equal(new Set(await p.locator('article a').evaluateAll(nodes=>nodes.map(a=>a.href))).size,20);
+ await p.click('#clear');assert.equal(await p.inputValue('#drafts'),'');
+ await p.fill('#drafts',JSON.stringify([{to:'TestOnly',note:'Kyoto snow!',lang:'en',city:'Kyoto'},{to:'小陈',note:'成都下雪啦',lang:'zh',city:'成都'}]));
+ await p.click('#create');await p.waitForSelector('article:nth-child(2) a');
+ const geoUrls=await p.locator('article a').evaluateAll(nodes=>nodes.map(a=>a.href));
+ assert.ok(geoUrls[0].includes('?lang=en#w=')&&geoUrls[1].includes('?lang=zh#w='));
+ const titles=await p.locator('article strong').allInnerTexts();
+ assert.ok(titles[0].includes('Kyoto')&&titles[1].includes('Chengdu'), 'Expected GeoNames resolution: '+JSON.stringify(titles));
+ await p.click('#clear');
+ console.log('Batch limits, 20 unique links, and full GeoNames city lookup passed');
+ await p.goto(urls[1]);await p.waitForSelector('[data-skyline=guangzhou] canvas');await p.click('#skip');await p.click('#open');await p.waitForSelector('.recipient-surprise-link');
+ await shot('letter');await p.click('.recipient-surprise-link');await p.waitForSelector('canvas');await p.waitForTimeout(1400);await shot('light');
+ assert.ok(new URL(p.url()).pathname==='/light/');
+ console.log('Surprise',await p.locator('body').innerText().then(t=>t.slice(0,100)));
+ await p.goBack();await p.waitForSelector('.letter');
+ await p.goto(base);await p.waitForSelector('a[href*="/light/"]');await p.waitForTimeout(1000);await shot('home');
+ await p.goto(base+'story/?lang=zh');await p.waitForSelector('.light-chapter a');await shot('story');
+ assert.deepEqual(errors,[]);console.log('PASS studio, gift, surprise, return, landing, story');
+}finally{await b.close()}

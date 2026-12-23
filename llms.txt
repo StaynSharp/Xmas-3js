@@ -1,0 +1,65 @@
+# Christmas, Delivered (Xmas-3js) — Autonomous Agent Guide
+
+Live site: https://xmas.staynsharp.com/
+Agent studio: https://xmas.staynsharp.com/agents/
+Skill kit zip: https://xmas.staynsharp.com/agents/christmas.zip
+Skill spec: https://xmas.staynsharp.com/agents/kit/SKILL.md
+Open-source repo: https://github.com/StaynSharp/Xmas-3js
+
+You can prepare personalized 3D Three.js Christmas greetings (Santa flight to any world city + handwritten letter + optional 3D crystal snowflake) and automate delivery after explicit sender approval.
+
+## Hard privacy rules
+- Never read memory, past chats, address books, or contacts. Use only details the sender provides in the current conversation.
+- Never send any message without showing the exact preview batch (recipient, message, link, channel) and receiving explicit sender approval.
+- Never claim a message was "delivered" merely because a send tool accepted it ("submitted"). Never auto-retry on uncertain send errors.
+- Card content lives inside the URL fragment (`#w=...`). Anyone holding the link can read it—always remind the sender to share privately.
+
+## 4-step workflow
+
+### 1. Ask the sender
+Ask for 1–20 people in this chat:
+- `to` (nickname, 1–48 chars)
+- `note` (personal greeting, 1–500 chars)
+- `lang` (`en` or `zh`)
+- `city` (optional — any world city in English or Chinese)
+- `shape` (optional crystal reveal after the letter: `star` default, `heart`, `infinity`, `initial`, `tree`, `snowflake`, or `none`)
+
+### 2. Resolve optional cities (full GeoNames index)
+Query only the city name (never recipient names or notes):
+```
+GET https://xmas.staynsharp.com/api/cities?q=<URL-encoded city>
+```
+Returns up to 8 matches: `[{"id": 1857910, "label": "Kyoto, Kyoto, Japan", "lat": 35.02107, "lon": 135.75385}]`. Use the best match as `destination`.
+
+### 3. Generate `#w=` links locally (zero install)
+Each card is a JSON object `{v: 1, to, note, lang, shape, destination?, id}` compressed with zlib deflate and base64url-encoded (no `=` padding) into `https://xmas.staynsharp.com/?lang=<lang>#w=<payload>`.
+
+Python (stdlib only):
+```python
+import base64, json, uuid, zlib
+def make_link(card):
+    payload = {"v": 1, "shape": "star", **card, "id": str(uuid.uuid4())}
+    raw = zlib.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode())
+    token = base64.urlsafe_b64encode(raw).decode().rstrip("=")
+    return f"https://xmas.staynsharp.com/?lang={payload.get('lang','en')}#w={token}"
+```
+
+Node.js (stdlib only):
+```js
+import {deflateSync} from 'node:zlib';
+import {randomUUID} from 'node:crypto';
+const makeLink = card => {
+  const payload = {v: 1, shape: 'star', ...card, id: randomUUID()};
+  const token = deflateSync(JSON.stringify(payload)).toString('base64url');
+  return `https://xmas.staynsharp.com/?lang=${payload.lang || 'en'}#w=${token}`;
+};
+```
+
+Alternatives:
+- Chat-only LLMs without code execution: output the JSON array (`[{"to","note","lang","shape","city"}]`) and ask the sender to paste it into https://xmas.staynsharp.com/agents/#batch
+- Installed local skill (Hermes / OpenClaw / Claude Code / Codex): download https://xmas.staynsharp.com/agents/christmas.zip and run `node agents/kit/bin/cli.mjs < cards.json` (plus optional `connected.mjs` one-batch approval adapter).
+
+### 4. Get explicit approval, then deliver or hand off
+Present a clean table of every recipient, destination, exact message, clickable `#w=` link, and target channel.
+- Only after the sender approves the exact batch: if you have authorized private send tools (Feishu/Lark, WhatsApp, Email, Telegram, Slack, SMS) that preserve URL fragments, send each approved item and report truthful per-item status (`submitted`, `delivered`, `failed`, or `unknown`).
+- Otherwise, present each personalized message + link ready for the sender to copy-paste.

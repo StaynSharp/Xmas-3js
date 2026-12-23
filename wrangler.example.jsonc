@@ -1,0 +1,22 @@
+{
+  "name": "xmas-3js",
+  "main": "worker.js",
+  "compatibility_date": "2025-07-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "COUNTS",
+      "database_name": "xmas-essential-counts",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "xmas.example.com",
+      "custom_domain": true
+    }
+  ]
+}

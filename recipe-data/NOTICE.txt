@@ -1,0 +1,7 @@
+Derived from GeoNames cities500 (https://download.geonames.org/export/dump/) by GeoNames,
+licensed CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Settlement coordinates
+and population processed into approximate artistic density profiles, no building data.
+Coast distances derived from public-domain Natural Earth 1:50m land (via world-atlas 2.0.2
+https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json). Approximate at regional scale.
+Rebuild via scripts/build-recipes.py. File rows: GeoNames ID, latitude, longitude,
+population, estimated nearest shore km, nine 0-f relative settlement weights, west to east.
