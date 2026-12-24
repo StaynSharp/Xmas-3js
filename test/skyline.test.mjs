@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { skylineFor, loadSkyline } from '../destinations.js';
 import { cities } from '../greeting.js';
 
-test('the 30 featured cities each have one distinct skyline', () => {
+test('the 100 featured cities each have one distinct skyline', () => {
   const scenes = cities.map(skylineFor).filter(Boolean);
-  assert.equal(scenes.length, 30);
-  assert.equal(new Set(scenes.map((scene) => scene.skyline)).size, 30);
+  assert.equal(scenes.length, 100);
+  assert.equal(new Set(scenes.map((scene) => scene.skyline)).size, 100);
 });
 test('districts and namesakes cannot borrow the major city skyline', () => {
   for (const place of [

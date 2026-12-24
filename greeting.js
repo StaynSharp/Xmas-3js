@@ -19,7 +19,21 @@ const cityRows = [
   ['Vancouver, Canada',49.28,-123.12],['Toronto, Canada',43.65,-79.38],['Montreal, Canada',45.50,-73.57],
   ['Mexico City, Mexico',19.43,-99.13],['São Paulo, Brazil',-23.55,-46.63],['Buenos Aires, Argentina',-34.60,-58.38],
   ['Sydney, Australia',-33.87,151.21],['Melbourne, Australia',-37.81,144.96],['Auckland, New Zealand',-36.85,174.76],
-  ['Cape Town, South Africa',-33.92,18.42], ['Nairobi, Kenya',-1.29,36.82]
+  ['Cape Town, South Africa',-33.92,18.42], ['Nairobi, Kenya',-1.29,36.82],
+  ['Doha, Qatar',25.29,51.53],['Abu Dhabi, UAE',24.45,54.40],['George Town, Penang, Malaysia',5.41,100.34],
+  ['Phuket, Thailand',7.89,98.40],['Brisbane, Australia',-27.47,153.03],['Christchurch, New Zealand',-43.53,172.63],
+  ['Venice, Italy',45.44,12.33],['Florence, Italy',43.78,11.25],['Milan, Italy',45.46,9.19],
+  ['Brussels, Belgium',50.85,4.35],['Budapest, Hungary',47.50,19.04],['Reykjavik, Iceland',64.14,-21.90],
+  ['Geneva, Switzerland',46.20,6.15],['Edinburgh, UK',55.95,-3.20],['Honolulu, USA',21.31,-157.86],
+  ['Las Vegas, USA',36.17,-115.14],['Kyoto, Japan',35.02,135.75],['Macau, China',22.20,113.55],
+  ['Istanbul, Türkiye',41.01,28.95],['Athens, Greece',37.98,23.73],['Prague, Czechia',50.09,14.42],
+  ['Chongqing, China',29.56,106.56],['Harbin, China',45.75,126.65],['Nanjing, China',32.06,118.78],
+  ['Suzhou, China',31.30,120.60],['Xiamen, China',24.48,118.08],['Changsha, China',28.20,112.97],
+  ['Hyderabad, India',17.38,78.46],['Kolkata, India',22.56,88.36],['Jaipur, India',26.92,75.79],
+  ['Cairo, Egypt',30.06,31.25],['Alexandria, Egypt',31.20,29.92],['Ho Chi Minh City, Vietnam',10.82,106.63],
+  ['Hanoi, Vietnam',21.02,105.84],['Busan, South Korea',35.10,129.03],['Saint Petersburg, Russia',59.94,30.31],
+  ['Lima, Peru',-12.04,-77.03],['Santiago, Chile',-33.46,-70.65],['Riyadh, Saudi Arabia',24.69,46.72],
+  ['Casablanca, Morocco',33.59,-7.61]
 ];
 export const cities = [LAPLAND, ...cityRows.map(([label,lat,lon]) => ({label,lat,lon}))];
 export const cityName = place => place?.label.split(',')[0] || '';

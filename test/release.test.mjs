@@ -25,7 +25,7 @@ test('Han aliases search by script without changing canonical geographic identit
   assert.equal(t('For Sam','zh'),'给 Sam');
   assert.equal(t('Christmas for Sam','zh'),'给 Sam 的圣诞礼物');
 });
-test('all 30 featured places survive browser search and encryption with both locale settings',async t=>{
+test('all 100 featured places survive browser search and encryption with both locale settings',async t=>{
   let payload;
   t.mock.method(globalThis,'fetch',async (_,init)=>{
     if(init.body){payload=JSON.parse(init.body);return Response.json({id:'X'.repeat(22)});}
@@ -46,7 +46,7 @@ test('all 30 featured places survive browser search and encryption with both loc
       checked++;
     }
   }
-  assert.equal(checked,60);
+  assert.equal(checked,200);
 });
 test('regional art is deterministic, finite and uses batched geometry',async t=>{
   t.mock.method(globalThis,'fetch',async url=>Response.json(JSON.parse(await readFile(url))));
