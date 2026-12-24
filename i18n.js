@@ -7,7 +7,7 @@ export function localizedURL(link, language = lang()) {
 }
 const words = new Map([
 ['A little light after the letter','读完信，再送一束光'],['Choose a shape','选个形状'],['Heart','爱心'],['Star','星星'],['Infinity','无限 ∞'],['Initial','名字首字母'],['Christmas tree','圣诞树'],['Snowflake','雪花'],['No surprise','只寄这封信'],
-['The link contains your card. Anyone with it can read it. We store no new messages or contacts. Only anonymous event counts.','祝福只藏在链接本身，请私下分享。本站不保存新写的祝福或联系人，只保留匿名计数。'],
+['Encrypted short links store ciphertext only—the decryption key stays in your link. We store no contacts or readable messages.','短链接在本地加密，服务器只存密文，解密密钥只留在你的链接里；本站不保存联系人或可读正文。'],
 ['Could not prepare this card. Try again.','贺卡还没准备好，请再试一次。'],
 ['This is my city','我就在这座城市'],
 ['CHRISTMAS POST','圣诞邮局'],['Someone remembered you.','有人惦记着你。'],

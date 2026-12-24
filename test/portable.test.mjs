@@ -25,6 +25,11 @@ test('existing inline cards, long names, signatures and malformed links',async()
  for(const hash of ['#w=bad!','#w=abc','#w='+'a'.repeat(17000)])await assert.rejects(openLink(hash));
  await assert.rejects(createLink({...demo,shape:'wrong'}));
 });
-test('production entry rejects new gift persistence before accessing storage',async()=>{
- for(const method of ['POST','PUT','PATCH'])assert.equal((await worker.fetch(new Request('https://test.example/api/gifts',{method,body:'example'}),{})).status,405);
+test('production entry rejects non-GET/POST gift methods and requires GIFTS binding on POST',async()=>{
+ for(const method of ['PUT','PATCH','DELETE']){
+  const res=await worker.fetch(new Request('https://test.example/api/gifts',{method,body:'example'}),{});
+  assert.equal(res.status,405);
+  assert.equal(res.headers.get('Allow'),'GET, POST');
+ }
+ assert.equal((await worker.fetch(new Request('https://test.example/api/gifts',{method:'POST',body:'{}'}),{})).status,503);
 });

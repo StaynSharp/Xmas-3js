@@ -48,13 +48,13 @@ await click('[type=submit]');await check('guangzhou');await shot('arrival');awai
 await p.waitForSelector('#share:enabled');
 await auditButtons('Chinese share');
 const url=await p.inputValue('#link');
-assert.ok(url.includes('?lang=zh#w='));
+assert.match(url,/\?lang=zh&g=[A-Za-z0-9_-]{22}#k=[A-Za-z0-9_-]{43}$/);
 await p.waitForSelector('.delivery-scene canvas');
 await p.evaluate(()=>Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true}));
 const [postcard]=await Promise.all([p.waitForEvent('download'),click('#postcard')]);
 await postcard.saveAs(out+'/postcard-zh.png');
 
-await click('#language');await auditButtons('English share');assert.ok((await p.inputValue('#link')).includes('?lang=en#w='));
+await click('#language');await auditButtons('English share');assert.match(await p.inputValue('#link'),/\?lang=en&g=[A-Za-z0-9_-]{22}#k=[A-Za-z0-9_-]{43}$/);
 const [englishPostcard]=await Promise.all([p.waitForEvent('download'),click('#postcard')]);
 await englishPostcard.saveAs(out+'/postcard-en.png');
 await click('#preview');await check('guangzhou');await click('#skip');await click('#open');assert.equal(await p.locator('#reply').count(),0);

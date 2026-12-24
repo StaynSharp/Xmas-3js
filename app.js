@@ -2,7 +2,7 @@ import {createLink,openLink} from './portable.js';
 import {measure,measureRegion} from './measurement.js';
 import {lang,t,bindScreen,bindText,bindCityText,cityDisplay,localizedURL,cityQuery} from './i18n.js';
 import { loadArrival } from './arrival.js';
-import { cities, LAPLAND, cityName, findCities, exactCity, cleanPlace, distance, readShortLink, inkPath, landmarkId } from './greeting.js';
+import { cities, LAPLAND, cityName, findCities, exactCity, cleanPlace, distance, makeShortLink, readShortLink, inkPath, landmarkId } from './greeting.js';
 import { advance, bearing, decodeRoute, encodeRoute, makeTrack, hasCoordinates } from './route.js';
 import { unlockAudio, playCue, playAmbience, toggleMuted, isMuted } from './music.js';
 
@@ -215,7 +215,7 @@ function compose(enter = false) {
       <details><summary>A little light after the letter</summary>
         <label>Choose a shape<select id="shape"><option value="star">Star</option><option value="heart">Heart</option><option value="infinity">Infinity</option><option value="initial">Initial</option><option value="tree">Christmas tree</option><option value="snowflake">Snowflake</option><option value="none">No surprise</option></select></label>
       </details>
-      <p class="data-credit">The link contains your card. Anyone with it can read it. We store no new messages or contacts. Only anonymous event counts.</p>
+      <p class="data-credit">Encrypted short links store ciphertext only—the decryption key stays in your link. We store no contacts or readable messages.</p>
       <p class="data-credit">City search data by <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="./recipe-data/NOTICE.txt" target="_blank" rel="noopener">Natural Earth / CC BY 4.0</a></p>
       <button class="button" type="submit">Wrap the card</button>
     </form>
@@ -474,14 +474,19 @@ function share(card) {
   }
   async function prepare() {
     shareButton.disabled = copyButton.disabled = true;
+    label('#share-status','Preparing your short link…');
     const snapshot=JSON.stringify(card);
     let entry=savedLinks.get(card);
     if(entry?.snapshot!==snapshot){
-      entry={snapshot,link:createLink({...card,lang:lang()},location.href)};
+      const payload={...card,shape:card.shape||'star'};
+      entry={snapshot,link:makeShortLink(payload,location.href)
+        .then(shortUrl=>({url:shortUrl,short:true}))
+        .catch(()=>createLink({...payload,lang:lang()},location.href).then(fullUrl=>({url:fullUrl,short:false})))};
       savedLinks.set(card,entry);
     }
     try {
-      ready(await entry.link,'This full link contains the message. Share it privately.');
+      const result=await entry.link;
+      ready(result.url,result.short?'Your link is ready.':'This full link contains the message. Share it privately.');
       if(!entry.counted){measure('link_ready');entry.counted=true}
     }catch{
       savedLinks.delete(card);
@@ -508,7 +513,7 @@ function share(card) {
   on('#share',async () => {
     if (!url) return prepare();
     measure('share_intent');
-    const data = {url};
+    const data = {title: t('Christmas for ' + card.to), url};
     if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
       try { await navigator.share(data); return; } catch (error) { if (error.name === 'AbortError') return; }
     }

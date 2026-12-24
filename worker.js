@@ -11,9 +11,13 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/event/')) return recordEvent(request,env);
     if (url.pathname === '/api/map' && request.method === 'GET') return readMap(env);
-    // Previously issued encrypted gifts remain readable. Reject all new storage.
-    if (url.pathname.startsWith('/api/gifts') && request.method!=='GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
-    if (url.pathname === '/api/gifts' || url.pathname.startsWith('/api/gifts/')) return gifts(request,env);
+    // Encrypted short links store ciphertext only; the decryption key stays in #k=.
+    if (url.pathname === '/api/gifts' || url.pathname.startsWith('/api/gifts/')) {
+      if (request.method !== 'GET' && request.method !== 'POST') {
+        return new Response(null,{status:405,headers:{Allow:'GET, POST'}});
+      }
+      return gifts(request,env);
+    }
     if (request.method === 'GET') {
       if (url.pathname === '/api/location') return onRequestGet({request});
       if (url.pathname === '/api/cities') return getCities(request,env.ASSETS);
