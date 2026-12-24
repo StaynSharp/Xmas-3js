@@ -38,8 +38,8 @@ send it, click a channel's send action, or claim a connector exists.
 
 If the user asks about agent delivery, discover current MCP capabilities from
 the live Hermes and OpenClaw tool inventory. Report observed tools and
-channels separately from unknown capabilities. Check Feishu/Lark, email,
-WhatsApp, Telegram, Slack, and SMS independently; Feishu and Lark may be the
+channels separately from unknown capabilities. Check WhatsApp, email,
+Telegram, Feishu/Lark, Slack, and SMS independently; Feishu and Lark may be the
 same provider but must not be assumed available. Tool names alone do not prove
 send authority.
 
@@ -49,7 +49,7 @@ the plan before marking the batch approved. `delivery.mjs` only produces a
 review plan; it never sends.
 
 When the host already provides authorized private send tools (for example
-Feishu/Lark, email, or WhatsApp), it may invoke `deliver(rows, { resolve,
+WhatsApp, email, Telegram, Feishu, etc.), it may invoke `deliver(rows, { resolve,
 review, send })` from `connected.mjs`. Every entry must pass `resolve`
 verification (`authorized`, `private`, `unique`, matching `channel` and
 `account`, and `preservesFragment === true`). The host must show the exact
@@ -90,7 +90,7 @@ curl -sG "https://xmas.staynsharp.com/api/cities" --data-urlencode "q=Kyoto"
 Pass the returned `{id, label, lat, lon}` object directly as the card's
 `destination` field. Only send the city name—never recipient names or notes.
 Agents are encouraged to use the full GeoNames index rather than limiting
-themselves to the 30 featured skylines.
+themselves to the 100 featured skylines.
 
 If the same card should be locally deduplicated,
 opt in explicitly:
@@ -169,8 +169,8 @@ three functions into `deliver(rows, { resolve, review, send })`:
   statuses are `submitted`, `delivered`, or `failed`; thrown errors or
   unrecognized responses become `unknown` and are never retried automatically.
 
-Supported channel names match `DELIVERY_CHANNELS` (`feishu`, `lark`, `email`,
-`whatsapp`, `telegram`, `slack`, `sms`). Support is conditional on actual
+Supported channel names match `DELIVERY_CHANNELS` (`whatsapp`, `email`, `telegram`, `feishu`,
+`lark`, `slack`, `sms`). Support is conditional on actual
 available tools, target identity, permissions, and platform constraints.
 This kit includes mock-adapter tests only; no real provider integration is
 bundled.

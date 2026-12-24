@@ -6,7 +6,7 @@ const copy = {
     kicker: 'CHRISTMAS  /  2026',
     title: 'I thought of you\nthis Christmas.',
     intro: 'Send a letter across the snow to their city skyline, or draw a snowflake that blooms into their name.',
-    windowEyebrow: '01  /  TO YOUR WINDOW',
+    windowEyebrow: '01  /  CHRISTMAS, DELIVERED',
     windowTitle: 'Christmas, delivered.',
     windowText: 'Write a personal note, pick any city in the world, and let Santa fly it straight to their window.',
     windowCta: 'Send a Christmas card',
@@ -20,14 +20,13 @@ const copy = {
     agentCta: 'Open AI agent studio',
     story: 'Our story',
     agents: 'AI agents',
-    map: 'Global map',
     guideEyebrow: 'THREE WAYS TO SEND A WISH',
     guideTitle: 'Choose how to send it.',
     craftLine: '100% procedural Three.js · Zero 3D model files · 155+ city skylines · Zero stored messages · Open source',
     privacyTitle: 'A quiet promise',
     privacyLead: 'We never store your contacts or readable messages—short links are encrypted in your browser before saving.',
     privacyToggle: 'Privacy details',
-    privacyDetail: 'Single cards use end-to-end encrypted short links (?g=id#k=key): the server stores only ciphertext, while the decryption key stays in your link fragment. AI batch links (#w=) carry the card directly in the fragment. Anyone with a link can open it, so share privately. We keep only anonymous aggregate totals and coarse 5° (~550 km) region counts for the public map (shown at 3+ opens).',
+    privacyDetail: 'Single cards use end-to-end encrypted short links (?g=id#k=key): the server stores only ciphertext, while the decryption key stays in your link fragment. AI batch links (#w=) carry the card directly in the fragment. Anyone with a link can open it, so share privately. We keep only anonymous aggregate totals and coarse 5° (~550 km) region counts for an owner-only private dashboard (no public map).',
     creator: 'Created by Staynsharp',
     footer: 'Built with procedural Three.js + AI',
   },
@@ -36,7 +35,7 @@ const copy = {
     kicker: '圣诞邮局　/　2026',
     title: '这个圣诞，\n我想起了你。',
     intro: '写一封乘雪橇远行的信，飞越那座熟悉的城市；或亲手画一片只属于他、亮着名字的雪花。',
-    windowEyebrow: '01　/　飞到你窗前',
+    windowEyebrow: '01　/　圣诞来信',
     windowTitle: '飞越风雪的一封信',
     windowText: '写几句心里话，挑一座他在的城市，让圣诞老人穿过漫天飞雪送到窗前。',
     windowCta: '写一张圣诞卡',
@@ -45,20 +44,19 @@ const copy = {
     windowShort: '写张圣诞卡',
     lightText: '随手画下一笔心意，看它绕着中心绽成世上独一无二的冰晶与圣诞树。',
     lightCta: '画一片雪花',
-    agentEyebrow: '03　/　AI 圣诞邮局',
+    agentEyebrow: '03　/　AI 助手',
     agentTitle: '惦记的人，一个不落',
     agentText: '告诉你的 AI 助手几个昵称，一起斟酌每份祝福；确认无误后一键复制或交由助手寄出。',
     agentCta: '用 AI 批量写信',
     story: '创作故事',
-    agents: 'AI 邮局',
-    map: '星光地图',
+    agents: 'AI 助手',
     guideEyebrow: '冬夜心意',
     guideTitle: '选一种方式，把想念寄出去',
     craftLine: '100% 代码实时绘制 Three.js · 零 3D 模型文件 · 155+ 城市地标 · 零消息存库 · MIT 开源',
     privacyTitle: '一个安静的承诺',
     privacyLead: '我们不保存你的联系人或可读正文——短链接会在浏览器本地加密，解密密钥只留在链接中。',
     privacyToggle: '查看隐私细则',
-    privacyDetail: '单张贺卡使用端到端加密短链接（?g=编号#k=密钥），服务器只存密文且无法读取内容；AI 批量链接（#w=）则完全随链接本身传递。拿到链接的人都能拆开这封信，请私下分享。本站仅保留匿名汇总计数与粗粒度 5° 匿名区域微光（满 3 次才显示）。',
+    privacyDetail: '单张贺卡使用端到端加密短链接（?g=编号#k=密钥），服务器只存密文且无法读取内容；AI 批量链接（#w=）则完全随链接本身传递。拿到链接的人都能拆开这封信，请私下分享。本站仅保留匿名汇总计数与粗粒度 5° 匿名区域计数，供创作者私有看板统计使用（不公开地图）。',
     creator: '由 Staynsharp 创作',
     footer: '实时 Three.js 与 AI 共创',
   },
@@ -206,7 +204,6 @@ function template(language) {
     <footer class="welcome__footer">
       <div><strong>${esc(text.creator)}</strong><span>${esc(text.footer)}</span></div>
       <div class="welcome__footer-links">
-        <a href="${route('/map/', language)}">${esc(text.map)} ↗</a>
         <a href="${route('/story/', language)}">${esc(text.story)} ↗</a>
         <a href="https://github.com/StaynSharp/Xmas-3js" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
@@ -241,7 +238,7 @@ export async function welcome({root = document.querySelector('#app')} = {}) {
   root.__welcomeCleanup?.();
   const language = currentLanguage();
   document.documentElement.lang = language === 'zh' ? 'zh-Hans' : 'en';
-  document.title = language === 'zh' ? '飞到你窗前 · Staynsharp' : 'Christmas, delivered. · Staynsharp';
+  document.title = language === 'zh' ? '圣诞来信 · Staynsharp' : 'Christmas, Delivered · Staynsharp';
   root.innerHTML = template(language);
   const cleanupScene = createProceduralScene(root);
   const toggle = $('[data-language-toggle]', root);

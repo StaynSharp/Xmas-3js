@@ -193,7 +193,7 @@ summary{cursor:pointer;min-height:49px;padding:14px 0;color:#f4d4a2}
 .village-pass .bottom{background:linear-gradient(transparent,#17131ee8 53%,#19131f);padding-top:45px}
 .village-pass .eyebrow{letter-spacing:.16em}
 .mailbox .letter #note-body,.stationery textarea{
-  font-family:Georgia,"Kaiti SC","STKaiti","Songti SC","Noto Serif CJK SC",serif;
+  font-family:Georgia,"Noto Serif SC","Kaiti SC","BiauKai","STKaiti","Songti SC","PingFang SC",serif;
   font-weight:400;
 }
 .mailbox .letter #note-body{font-size:clamp(19px,5vw,24px);line-height:1.55;color:#52332d}
@@ -239,6 +239,7 @@ summary{cursor:pointer;min-height:49px;padding:14px 0;color:#f4d4a2}
   .roof-screen .bottom{padding:65px var(--desktop-gutter) 28px;text-align:left;background:linear-gradient(0deg,#19131feb,transparent)}
   .roof-screen h1{font-size:clamp(48px,6vw,86px)}
   .roof-screen .lead{margin:10px 0 4px;max-width:none}
+  .roof-screen .text{padding-left:0}
 
   .delivery{justify-content:center;align-items:flex-end;background:#261e27}
   .delivery .delivery-scene{inset:0 auto 0 0;width:63%;height:100%}
@@ -281,5 +282,5 @@ summary{cursor:pointer;min-height:49px;padding:14px 0;color:#f4d4a2}
 .village-pass .bottom {padding-top:30px;background:linear-gradient(transparent,#090f20da)}
 .village-pass .eyebrow {text-transform:none;letter-spacing:.06em;font-size:15px}
 .village-pass #roof-title {font-size:clamp(34px,8vw,60px);margin:4px 0}
-.village-pass #roof-line {font-size:14px;margin:4px 0}
+.village-pass #roof-line {font-size:14px;margin:4px auto}
 #shape{display:block;width:100%;font:inherit;color:#532f21;background:#fff5db;border:1px solid #ab8159;border-radius:8px;padding:.65em;margin:.45em 0}

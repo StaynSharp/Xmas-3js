@@ -9,8 +9,8 @@ const words = new Map([
 ['A little light after the letter','读完信，再送一束光'],['Choose a shape','选个形状'],['Heart','爱心'],['Star','星星'],['Infinity','无限 ∞'],['Initial','名字首字母'],['Christmas tree','圣诞树'],['Snowflake','雪花'],['No surprise','只寄这封信'],
 ['Encrypted short links store ciphertext only—the decryption key stays in your link. We store no contacts or readable messages.','短链接在本地加密，服务器只存密文，解密密钥只留在你的链接里；本站不保存联系人或可读正文。'],
 ['Could not prepare this card. Try again.','贺卡还没准备好，请再试一次。'],
-['This is my city','我就在这座城市'],
-['CHRISTMAS POST','圣诞邮局'],['Someone remembered you.','有人惦记着你。'],
+['Show distance from this city on the card','在贺卡上显示两座城市的距离'],
+['CHRISTMAS POST','圣诞邮局'],['Someone remembered you.','有人惦记着你。'],['SCAN TO SEND','扫码寄信'],
 ['Santa flew {km} km','圣诞老人飞了 {km} 公里'],
 ['Choose a city from the list to see its arrival.','选一座城市，先看看雪橇到站时的风景。'],
 ['Preparing the skyline…','正在铺开雪夜的城景……'],['Try again','重试'],['Continue to gift','去拆礼物'],
@@ -19,8 +19,8 @@ const words = new Map([
 ['We couldn’t load this skyline.','这座城的雪夜暂时没能加载。'],['Winter impression','冬夜印象'],['Christmas in Lapland','拉普兰的圣诞节'],
 ['Short links are busy. Try again later or use a full link.','短链接服务繁忙，请稍后重试或使用完整链接。'],
 ['This full link contains the message. Share it privately.','完整链接包含祝福正文，请私下分享。'],
-['To Your Window','飞到你窗前'],['TO YOUR WINDOW','飞到你窗前'],['One more stop','飞到你窗前'],
-['A CHRISTMAS EVE DELIVERY','平安夜的礼物'],['Send a little Christmas','送一份圣诞心意'],
+['Christmas, Delivered','圣诞来信'],['CHRISTMAS, DELIVERED','圣诞来信'],['One more stop','圣诞来信'],
+['A CHRISTMAS DELIVERY','圣诞专递'],['Send a little Christmas','送一份圣诞心意'],
 ['Someone on your mind this Christmas?','这个圣诞，你想起了谁？'],['Write your card','写张圣诞卡'],
 ['This greeting link couldn’t be opened.','无法打开这封贺卡，请检查链接是否完整。'],
 ['Play music','播放音乐'],['Tap for sound','开启声音'],['Mute sound','静音'],['‹ Back','‹ 返回'],
@@ -41,11 +41,11 @@ const words = new Map([
 ['Retry short link','重试短链接'],['Use full link','使用完整链接'],['Couldn’t save your greeting. Try again or use a longer link.','未能保存贺卡，请重试或使用完整链接。'],
 ['Link copied.','链接已复制。'],['Select and copy this link.','请选中并复制链接。'],['This card needs a short link. Please retry.','这张贺卡需要短链接，请重试。'],
 ['Your full link is ready.','完整链接已生成。'],['Public postcard saved. The card and signature stay on your greeting link.','明信片已保存。祝福和签名只在贺卡链接中可见。'],
-['The postcard is unavailable on this device.','此设备暂时无法生成明信片。'],['A Christmas Eve delivery for someone you miss','平安夜，给惦记的人送一份心意'],
+['The postcard is unavailable on this device.','此设备暂时无法生成明信片。'],['A Christmas delivery for someone you miss','圣诞节，给惦记的人送一份心意'],
 ['Unwrap the gift','拆开礼物'],['Merry Christmas','圣诞快乐'],['Hand-drawn signature','亲笔签名'],['A CHRISTMAS DELIVERY','圣诞专递'],
 ['Tap the parcel to unwrap your card.','轻触礼物，打开贺卡。'],['Make one for someone','我也想寄一张'],['Replay the flight','再看一遍飞行'],['Watch the flight','看看贺卡怎么飞来的'],
 ['Back to sharing','返回分享'],['Unwrap','拆开'],['Show mi','换成英里'],['Show km','换成公里'],['traveled','已飞行'],['to destination','还剩'],
-['Back to the card','返回贺卡'],['Skip to the gift','直接去拆礼物'],['Skip to arrival','直接看抵达'],['Christmas Eve flight','平安夜航班'],['Skip to gift','直接去拆礼物'],
+['Back to the card','返回贺卡'],['Skip to the gift','直接去拆礼物'],['Skip to arrival','直接看抵达'],['Christmas flight','圣诞航班'],['Skip to gift','直接去拆礼物'],
 ['Go to sharing','去分享贺卡'],['Map data ©','地图数据 ©'],['OpenStreetMap contributors','OpenStreetMap 贡献者'],['AT THE ROOFTOP','雪橇到站啦'],
 ['Your card has arrived.','礼物已经到窗前了。'],['Santa has your card.','圣诞老人已经带上你的贺卡。']
 ]);
@@ -160,7 +160,7 @@ export function bindScreen(root) {
 function refresh(){
   const chinese=lang()==='zh';
   document.documentElement.lang=chinese?'zh-Hans':'en';
-  document.title=t('To Your Window');
+  document.title=t('Christmas, Delivered');
   document.querySelector('#app').setAttribute('aria-label',document.title);
   for(const button of document.querySelectorAll('#language,#dialog-language')){
     button.textContent=chinese?'EN':'中文';

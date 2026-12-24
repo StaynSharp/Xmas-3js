@@ -8,7 +8,9 @@
 :lang(zh) .eyebrow {letter-spacing:.14em}
 :lang(zh) .wordmark {font-size:16px}
 :lang(zh) .hero h1 {line-height:1.25;font-size:clamp(36px,12vw,76px)}
-:lang(zh) .letter {line-height:1.55}
+:lang(zh) .letter {line-height:1.7;letter-spacing:.02em}
+:lang(zh) .letter h2 {font-family:"Noto Serif SC","Songti SC","Kaiti SC","PingFang SC",serif;font-weight:600;letter-spacing:.04em}
+:lang(zh) .mailbox .letter #note-body {font-family:"Noto Serif SC","Kaiti SC","BiauKai","STKaiti","Songti SC","PingFang SC",serif;line-height:1.75;letter-spacing:.02em}
 @media(max-width:395px) { .hearth-screen .wordmark{display:none} }
 .proof-stage{position:fixed;left:-600px;top:0;width:360px;height:220px;pointer-events:none}
 #arrival-proof{margin:8px 0;color:#663f2b;font:500 14px/1.45 system-ui;text-align:center}

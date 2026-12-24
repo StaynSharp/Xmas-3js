@@ -1,8 +1,98 @@
-import { t } from './i18n.js';
+import { t, lang } from './i18n.js';
 import { easternSkyline } from './east.js';
 import { westernSkyline } from './west.js';
 import * as T from './assets/three.module.js';
 import { inkPath } from './greeting.js';
+
+function qrMatrix(text) {
+  const bytes = new TextEncoder().encode(text);
+  const N = 25, dataLen = 34, ecLen = 10; // QR Version 2-L (fits up to 32 bytes)
+  const exp = new Uint8Array(512), log = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const mul = (a, b) => a && b ? exp[log[a] + log[b]] : 0;
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= mul(gen[j], exp[i]); }
+    gen = next;
+  }
+  const bits = [];
+  const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  push(4, 4); push(bytes.length, 8);
+  for (const b of bytes) push(b, 8);
+  push(0, 4);
+  while (bits.length % 8) bits.push(0);
+  const data = new Uint8Array(dataLen);
+  for (let i = 0; i < bits.length; i += 8) data[i >> 3] = parseInt(bits.slice(i, i + 8).join(''), 2);
+  for (let i = bits.length >> 3, p = 0; i < dataLen; i++, p ^= 1) data[i] = p ? 0x11 : 0xec;
+  const ec = new Uint8Array(ecLen);
+  for (const b of data) {
+    const f = b ^ ec[0];
+    ec.copyWithin(0, 1); ec[ecLen - 1] = 0;
+    if (f) for (let j = 0; j < ecLen; j++) ec[j] ^= mul(gen[j + 1], f);
+  }
+  const code = [...data, ...ec];
+  const grid = Array.from({ length: N }, () => new Uint8Array(N));
+  const fn = Array.from({ length: N }, () => new Uint8Array(N));
+  const set = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { grid[r][c] = v; fn[r][c] = 1; } };
+  for (const [fr, fc] of [[0, 0], [0, N - 7], [N - 7, 0]]) {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const inside = r >= 0 && r < 7 && c >= 0 && c < 7;
+      set(fr + r, fc + c, inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) ? 1 : 0);
+    }
+  }
+  for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(18 + r, 18 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0);
+  for (let i = 8; i < N - 8; i++) { set(6, i, (i & 1) ^ 1); set(i, 6, (i & 1) ^ 1); }
+  set(N - 8, 8, 1);
+  for (let i = 0; i < 9; i++) { if (i !== 6) { fn[8][i] = 1; fn[i][8] = 1; } }
+  for (let i = 0; i < 8; i++) { fn[8][N - 1 - i] = 1; fn[N - 1 - i][8] = 1; }
+  let bitIdx = 0;
+  for (let col = N - 1, up = true; col > 0; col -= 2, up = !up) {
+    if (col === 6) col--;
+    for (let i = 0; i < N; i++) {
+      const r = up ? N - 1 - i : i;
+      for (const c of [col, col - 1]) if (!fn[r][c]) {
+        grid[r][c] = (code[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+        bitIdx++;
+      }
+    }
+  }
+  const maskPred = [
+    (r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (_, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+    (r, c) => ((r >> 1) + Math.floor(c / 3)) % 2 === 0, (r, c) => (r * c) % 2 + (r * c) % 3 === 0,
+    (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0,
+  ];
+  let best = 0, bestScore = Infinity;
+  for (let k = 0; k < 8; k++) {
+    const m = grid.map((row, r) => row.map((v, c) => fn[r][c] ? v : v ^ (maskPred[k](r, c) ? 1 : 0)));
+    let score = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (r < N - 1 && c < N - 1 && m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c] && m[r][c] === m[r + 1][c + 1]) score += 3;
+    }
+    for (let i = 0; i < N; i++) {
+      let lr = 1, lc = 1;
+      for (let j = 1; j < N; j++) {
+        lr = m[i][j] === m[i][j - 1] ? lr + 1 : 1; if (lr === 5) score += 3; else if (lr > 5) score++;
+        lc = m[j][i] === m[j - 1][i] ? lc + 1 : 1; if (lc === 5) score += 3; else if (lc > 5) score++;
+      }
+    }
+    if (score < bestScore) { bestScore = score; best = k; }
+  }
+  const out = grid.map((row, r) => row.map((v, c) => fn[r][c] ? v : v ^ (maskPred[best](r, c) ? 1 : 0)));
+  const fmt = (1 << 3) | best;
+  let d = fmt << 10;
+  for (let i = 4; i >= 0; i--) if ((d >> (i + 10)) & 1) d ^= 0x537 << i;
+  const fbits = ((fmt << 10) | d) ^ 0x5412;
+  const tl = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const br = [[24,8],[23,8],[22,8],[21,8],[20,8],[19,8],[18,8],[8,17],[8,18],[8,19],[8,20],[8,21],[8,22],[8,23],[8,24]];
+  for (let i = 0; i < 15; i++) {
+    const bit = (fbits >> (14 - i)) & 1;
+    out[tl[i][0]][tl[i][1]] = bit;
+    out[br[i][0]][br[i][1]] = bit;
+  }
+  return out;
+}
 
 const { lerp, smoothstep } = T.MathUtils;
 const v = (x,y,z) => new T.Vector3(x,y,z);
@@ -1511,35 +1601,53 @@ export function createRoom(host,signature,variant) {
       const card=document.createElement('canvas');
       card.width=720; card.height=960;
       const ctx=card.getContext('2d');
-      ctx.fillStyle='#251f24'; ctx.fillRect(0,0,720,960);
-      const scale=Math.max(720/canvas.width,720/canvas.height);
-      ctx.save(); ctx.beginPath(); ctx.rect(0,0,720,720); ctx.clip();
-      ctx.drawImage(canvas,(720-canvas.width*scale)/2,(720-canvas.height*scale)/2,canvas.width*scale,canvas.height*scale);
+      ctx.fillStyle='#211a22'; ctx.fillRect(0,0,720,960);
+      const scale=Math.max(720/canvas.width,700/canvas.height);
+      ctx.save(); ctx.beginPath(); ctx.rect(0,0,720,700); ctx.clip();
+      ctx.drawImage(canvas,(720-canvas.width*scale)/2,(700-canvas.height*scale)/2,canvas.width*scale,canvas.height*scale);
       ctx.restore();
-      const shade=ctx.createLinearGradient(0,580,0,770);
-      shade.addColorStop(0,'#251f2400'); shade.addColorStop(1,'#251f24');
-      ctx.fillStyle=shade;ctx.fillRect(0,580,720,190);
-      ctx.strokeStyle='#c49764';ctx.lineWidth=2;ctx.strokeRect(23,23,674,914);
+      const shade=ctx.createLinearGradient(0,550,0,735);
+      shade.addColorStop(0,'#211a2200'); shade.addColorStop(1,'#211a22');
+      ctx.fillStyle=shade;ctx.fillRect(0,550,720,185);
+      ctx.strokeStyle='#d4a76a';ctx.lineWidth=2;ctx.strokeRect(23,23,674,914);
+      ctx.strokeStyle='#d4a76a55';ctx.lineWidth=1;ctx.strokeRect(31,31,658,898);
       ctx.save();
-      ctx.translate(549,62);
-      ctx.rotate(.12);
-      ctx.fillStyle='#f2e1bf';ctx.fillRect(0,0,104,118);
-      ctx.setLineDash([3,4]);ctx.strokeStyle='#805944';ctx.lineWidth=2;ctx.strokeRect(5,5,94,108);
-      ctx.setLineDash([]);ctx.strokeRect(12,12,80,94);
-      ctx.fillStyle='#774331';ctx.textAlign='center';ctx.font='32px Georgia';ctx.fillText('★',52,60);
-      ctx.font='12px system-ui';ctx.fillText(t('CHRISTMAS POST'),52,87,77);
+      ctx.translate(553,58);
+      ctx.rotate(.11);
+      ctx.fillStyle='#f4e4c4';ctx.fillRect(0,0,102,116);
+      ctx.setLineDash([3,4]);ctx.strokeStyle='#805944';ctx.lineWidth=2;ctx.strokeRect(5,5,92,106);
+      ctx.setLineDash([]);ctx.strokeRect(12,12,78,92);
+      ctx.fillStyle='#774331';ctx.textAlign='center';ctx.font='30px Georgia';ctx.fillText('★',51,58);
+      ctx.font='12px system-ui';ctx.fillText(t('CHRISTMAS POST'),51,85,74);
       ctx.restore();
-      ctx.textAlign='center';ctx.fillStyle='#eebf87';ctx.font='19px system-ui';
-      ctx.fillText(t('TO YOUR WINDOW'),360,758);
-      ctx.fillStyle='#fff0db';ctx.font='49px Georgia';
-      ctx.fillText(t('Someone remembered you.'),360,824,610);
-      ctx.fillStyle='#eebf87';ctx.font='20px system-ui';
+
+      const zh=lang()==='zh';
+      ctx.textAlign='left';
+      ctx.fillStyle='#eebf87';
+      ctx.font=zh?'600 16px "Noto Serif SC","PingFang SC",serif':'600 15px system-ui';
+      ctx.fillText(t('CHRISTMAS, DELIVERED'),52,756,445);
+      ctx.fillStyle='#fff0db';
+      ctx.font=zh?'600 40px "Noto Serif SC","Songti SC","PingFang SC",serif':'42px Georgia,serif';
+      ctx.fillText(t('Someone remembered you.'),52,814,445);
+      ctx.fillStyle='#eebf87';
+      ctx.font='18px system-ui';
       if (Number.isInteger(postage) && postage > 0) {
         const km=new Intl.NumberFormat().format(postage);
-        ctx.fillText(t('Santa flew {km} km').replace('{km}',km),360,864);
+        ctx.fillText(t('Santa flew {km} km').replace('{km}',km),52,856,445);
       }
-      ctx.fillStyle='#fff0db';ctx.font='19px system-ui';
-      ctx.fillText('xmas.staynsharp.com',360,911);
+      ctx.fillStyle='#d4b89c';ctx.font='16px system-ui';
+      ctx.fillText('xmas.staynsharp.com',52,898,445);
+
+      const qr=qrMatrix('https://xmas.staynsharp.com/');
+      const qSize=qr.length, mod=5, pad=10, box=qSize*mod+pad*2, qx=524, qy=740;
+      ctx.fillStyle='#fff7ea';
+      ctx.beginPath(); ctx.roundRect(qx,qy,box,box,8); ctx.fill();
+      ctx.strokeStyle='#d4a76a88'; ctx.lineWidth=1; ctx.stroke();
+      ctx.fillStyle='#211a22';
+      for(let r=0;r<qSize;r++)for(let c=0;c<qSize;c++)if(qr[r][c])ctx.fillRect(qx+pad+c*mod,qy+pad+r*mod,mod,mod);
+      ctx.textAlign='center';ctx.fillStyle='#d4b89c';ctx.font='11px system-ui';
+      ctx.fillText(t('SCAN TO SEND'),qx+box/2,qy+box+17,box);
+
       return new Promise(resolve=>card.toBlob(resolve,'image/png'));
     },
     dispose(){

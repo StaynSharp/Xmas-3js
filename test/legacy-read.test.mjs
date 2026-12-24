@@ -129,4 +129,11 @@ test('region snapping, validation, and map k-anonymity threshold', async () => {
   res = await (await readMap(env)).json();
   assert.deepEqual(res.regions, [{lat: 25, lon: 115, total: 3}]);
   assert.deepEqual(res.totals, {link_ready: 12, unwrap: 7});
+
+  const publicMap = await worker.fetch(
+    new Request(origin + '/api/map', {method: 'GET'}),
+    {...env, ASSETS: {fetch: async () => new Response(null, {status: 404})}},
+    {waitUntil: () => {}}
+  );
+  assert.equal(publicMap.status, 404);
 });

@@ -64,8 +64,8 @@ function home(invalid = false) {
     <div class="art" aria-hidden="true"></div>
     <button id="sound" class="text scene-sound" type="button">Play music</button>
     <div class="bottom">
-      <p class="eyebrow">A CHRISTMAS EVE DELIVERY</p>
-      <h1>To Your Window</h1>
+      <p class="eyebrow">A CHRISTMAS DELIVERY</p>
+      <h1>Christmas, Delivered</h1>
       <p class="lead">Someone on your mind this Christmas?</p>
       ${invalid ? '<p class="lead" role="status">This greeting link couldn’t be opened.</p>' : ''}
       <button class="button" id="make">Write your card</button>
@@ -201,7 +201,7 @@ function compose(enter = false) {
           <div id="from-matches" class="suggestions"></div>
           <div class="field-actions"><button type="button" id="locate" class="text">Suggest my city</button><button type="button" id="lapland" class="text">Use Lapland</button></div>
           <p id="lookup" class="status" aria-live="polite"></p>
-          <label class="origin-confirm"><input type="checkbox" id="personal-origin"> This is my city</label>
+          <label class="origin-confirm"><input type="checkbox" id="personal-origin"> Show distance from this city on the card</label>
           <label>To city <input id="destination" autocomplete="off" maxlength="80" placeholder="Search or enter a city"></label>
           <div id="to-matches" class="suggestions"></div>
           <p class="hint">Choose a city from the list to see its arrival.</p>
@@ -448,7 +448,7 @@ function share(card) {
     if (!art.scenery) return;
     try {
       const blob = await art.scenery.postcard(postage);
-      if (blob && language === lang()) publicFile = new File([blob],'to-your-window.png',{type:'image/png'});
+      if (blob && language === lang()) publicFile = new File([blob],'christmas-delivered.png',{type:'image/png'});
     } catch { /* The share button can retry the export. */ }
   }
   art.addEventListener('scenery-ready',bakePostcard,{once:true});
@@ -531,7 +531,7 @@ function share(card) {
       const url = URL.createObjectURL(postcard);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'to-your-window-postcard.png';
+      link.download = 'christmas-delivered-postcard.png';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url),10000);
       label('#share-status','Public postcard saved. The card and signature stay on your greeting link.');
@@ -725,7 +725,7 @@ function flight(card, viewer, preview = false, opened = false) {
   </section>`);
   if (viewer) label('#route-title',`For ${card.to}`);
   else if(destination) bindCityText($('#route-title'),language=>cityDisplay(destination,language),[destination]);
-  else label('#route-title','Christmas Eve flight');
+  else label('#route-title','Christmas flight');
   bindCityText($('#route-sub'),language=>{
     const origin=cityDisplay(from,language);
     if(viewer && destination) return origin+' → '+cityDisplay(destination,language);

@@ -61,5 +61,5 @@ Alternatives:
 
 ### 4. Get explicit approval, then deliver or hand off
 Present a clean table of every recipient, destination, exact message, clickable `#w=` link, and target channel.
-- Only after the sender approves the exact batch: if you have authorized private send tools (Feishu/Lark, WhatsApp, Email, Telegram, Slack, SMS) that preserve URL fragments, send each approved item and report truthful per-item status (`submitted`, `delivered`, `failed`, or `unknown`).
+- Only after the sender approves the exact batch: if you have authorized private send tools (WhatsApp, email, Telegram, Feishu, etc.) that preserve URL fragments, send each approved item and report truthful per-item status (`submitted`, `delivered`, `failed`, or `unknown`).
 - Otherwise, present each personalized message + link ready for the sender to copy-paste.

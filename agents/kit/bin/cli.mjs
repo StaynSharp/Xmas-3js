@@ -94,7 +94,8 @@ function validateCard(card, index) {
   if (typeof card.note !== 'string' || !card.note.trim() || card.note.trim().length > 500) {
     throw new KitInputError('invalid-note', `${path}.note is required and must be at most 500 characters`);
   }
-  if (!shapes.includes(card.shape)) throw new KitInputError('invalid-shape', `${path}.shape is not supported`);
+  const shape = card.shape === undefined ? 'star' : card.shape;
+  if (!shapes.includes(shape)) throw new KitInputError('invalid-shape', `${path}.shape is not supported`);
   if (card.lang !== 'en' && card.lang !== 'zh') throw new KitInputError('invalid-language', `${path}.lang must be en or zh`);
   if (card.destination !== undefined) {
     const destination = card.destination;
@@ -109,7 +110,7 @@ function validateCard(card, index) {
   return {
     to: card.to.trim(),
     note: card.note.trim(),
-    shape: card.shape,
+    shape,
     lang: card.lang,
     ...(card.destination === undefined ? {} : {
       destination: {
