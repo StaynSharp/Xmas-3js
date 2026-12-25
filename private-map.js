@@ -1,5 +1,7 @@
 import * as T from './assets/three.module.js';
 import {arcs, polygons, transform} from './assets/natural-earth-land.js';
+import {cities, distance, LAPLAND} from './greeting.js';
+import {cityDisplay} from './i18n.js';
 
 const zh = new URLSearchParams(location.search).get('lang') === 'zh';
 const tr = (en, cn) => (zh ? cn : en);
@@ -178,6 +180,26 @@ function resize() {
   if (reduced.matches) renderer.render(scene, camera);
 }
 
+function formatCoords(lat, lon) {
+  const ns = lat === 0 ? '' : lat > 0 ? 'N' : 'S';
+  const ew = lon === 0 ? '' : lon > 0 ? 'E' : 'W';
+  return `${Math.abs(Number(lat))}°${ns}, ${Math.abs(Number(lon))}°${ew}`;
+}
+
+function regionName(lat, lon) {
+  const point = {lat: Number(lat), lon: Number(lon)};
+  const pool = cities.filter(c => c !== LAPLAND);
+  const ranked = pool
+    .map(city => ({city, km: distance(point, city)}))
+    .filter(item => Number.isFinite(item.km))
+    .sort((a, b) => a.km - b.km);
+  const close = ranked.filter(item => item.km <= 450).slice(0, 2);
+  const picked = close.length ? close : (ranked[0]?.km <= 650 ? [ranked[0]] : []);
+  const names = [...new Set(picked.map(item => cityDisplay(item.city, zh ? 'zh' : 'en')).filter(Boolean))];
+  if (!names.length) return formatCoords(lat, lon);
+  return zh ? `${names.join(' / ')} 一带` : `~${names.join(' / ')} area`;
+}
+
 function renderRegionsTable(regions) {
   const host = document.getElementById('regions-list');
   host.replaceChildren();
@@ -190,7 +212,7 @@ function renderRegionsTable(regions) {
   const table = document.createElement('table');
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
-  for (const label of [tr('Lat', '纬度'), tr('Lon', '经度'), tr('Opens', '拆封次数')]) {
+  for (const label of [tr('Approx. region', '大致区域'), tr('Opens', '拆封次数')]) {
     const th = document.createElement('th');
     th.textContent = label;
     headRow.append(th);
@@ -199,15 +221,17 @@ function renderRegionsTable(regions) {
   const tbody = document.createElement('tbody');
   for (const r of regions) {
     const row = document.createElement('tr');
-    const lat = document.createElement('td');
-    lat.textContent = `${Number(r.lat)}°`;
-    const lon = document.createElement('td');
-    lon.textContent = `${Number(r.lon)}°`;
+    const area = document.createElement('td');
+    area.textContent = regionName(r.lat, r.lon);
+    const coords = document.createElement('span');
+    coords.className = 'region-coords';
+    coords.textContent = formatCoords(r.lat, r.lon);
+    area.append(coords);
     const total = document.createElement('td');
     const b = document.createElement('b');
     b.textContent = Number(r.total || 0).toLocaleString();
     total.append(b);
-    row.append(lat, lon, total);
+    row.append(area, total);
     tbody.append(row);
   }
   table.append(thead, tbody);
