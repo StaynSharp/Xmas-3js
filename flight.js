@@ -961,7 +961,7 @@ function festiveLights(group,city,style){
 
 export function createFlight(host,signature,landmark) {
   const canvas=document.createElement('canvas');
-  const context=canvas.getContext('webgl2',{alpha:false,antialias:true});
+  const context=canvas.getContext('webgl2',{alpha:false,antialias:true})||canvas.getContext('webgl',{alpha:false,antialias:true});
   if(!context) return null;
   const renderer=new T.WebGLRenderer({canvas,context,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -1178,6 +1178,7 @@ export function createFlight(host,signature,landmark) {
     geometries.forEach(geometry=>geometry.dispose());
     materials.forEach(paint=>{paint.map?.dispose();paint.dispose();});
     smokeMap.dispose();
+    try { renderer.forceContextLoss(); } catch {}
     renderer.dispose();
     canvas.remove();
   }};
@@ -1185,7 +1186,7 @@ export function createFlight(host,signature,landmark) {
 
 export function createRoom(host,signature,variant) {
   const canvas=document.createElement('canvas');
-  const context=canvas.getContext('webgl2',{alpha:false,antialias:true});
+  const context=canvas.getContext('webgl2',{alpha:false,antialias:true})||canvas.getContext('webgl',{alpha:false,antialias:true});
   if(!context) return null;
   const renderer=new T.WebGLRenderer({canvas,context,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -1660,6 +1661,7 @@ export function createRoom(host,signature,variant) {
       });
       geometries.forEach(geometry=>geometry.dispose());
       materials.forEach(paint=>{paint.map?.dispose();paint.dispose();});
+      try { renderer.forceContextLoss(); } catch {}
       renderer.dispose();
       canvas.remove();
     }

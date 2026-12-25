@@ -340,6 +340,7 @@ export function createGlobe(host, from, destination, ink=[]) {
     scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);if(object.material)materials.add(object.material);});
     geometries.forEach(item=>item.dispose());
     materials.forEach(item=>item.dispose());
+    try { renderer.forceContextLoss(); } catch {}
     map.dispose(); renderer.dispose(); renderer.domElement.remove(); cityLayer.remove();
   }};
 }

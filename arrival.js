@@ -22,7 +22,7 @@ export async function arrivalFor(place) {
 export async function loadArrival(place) {
   let timer;
   try {
-    return await Promise.race([arrivalFor(place),new Promise(resolve=>{timer=setTimeout(resolve,8000,null);})]);
+    return await Promise.race([arrivalFor(place),new Promise(resolve=>{timer=setTimeout(resolve,20000,null);})]);
   } catch { return null; }
   finally { clearTimeout(timer); }
 }
