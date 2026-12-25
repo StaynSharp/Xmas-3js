@@ -6,6 +6,7 @@ if(zh){
  document.querySelectorAll('[data-alt]').forEach(el=>el.alt=el.dataset.alt);
  document.querySelectorAll('.send').forEach(el=>el.href='/?window=1&lang=zh');
  document.querySelectorAll('.light-link,.light-chapter-copy .source').forEach(el=>el.href='../light/?lang=zh');
+ document.querySelectorAll('.agent-link').forEach(el=>el.href='../agents/?lang=zh');
  $('#lang').textContent='EN';$('#lang').href='?lang=en';
  $('.brand').href='https://staynsharp.com/zh/';
  $('input').ariaLabel='线框图占比';document.querySelector('[data-light-story-range]')?.setAttribute('aria-label','雪花变化');$('dialog').ariaLabel='圣诞短片';$('#close').ariaLabel='关闭';
