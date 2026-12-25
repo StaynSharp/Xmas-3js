@@ -198,11 +198,22 @@ $('#reset').onclick=$('#again').onclick=()=>{
  $('label').hidden=false;$('#start').hidden=false;$('#hint').hidden=false;$('#end').hidden=true;$('#reset').hidden=true;$('#sky').classList.add('frost')
  $('header').style.opacity=1;renderCopy();line(heart,true)
 }
+async function copyUrl(text){
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true}
+ }catch{/* Fall back to execCommand for older WebViews such as WeChat. */}
+ const area=document.createElement('textarea')
+ area.value=text;area.readOnly=true;area.style.cssText='position:fixed;opacity:0;top:0;left:0;pointer-events:none'
+ document.body.append(area)
+ try{area.focus();area.setSelectionRange(0,text.length);return document.execCommand?.('copy')===true}
+ catch{return false}
+ finally{area.remove()}
+}
 $('#share').onclick=async()=>{
  const payload=points.flat().map(x=>Math.round(127+126*x))
  const base=new URL(location.href);base.hash='';base.searchParams.set('lang',tr('en','zh'))
  const url=base.href+'#'+encodeURIComponent(name())+':'+btoa(String.fromCharCode(...payload)).replaceAll('/','_').replaceAll('+','-')
- try{await navigator.clipboard.writeText(url);copied=true;renderCopy()}catch{prompt(tr('Copy greeting','复制祝福链接'),url)}
+ if(await copyUrl(url)){copied=true;renderCopy()}else{prompt(tr('Copy greeting','复制祝福链接'),url)}
 }
 function returnToLetter(event) {
  event?.preventDefault()

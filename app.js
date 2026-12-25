@@ -2,7 +2,7 @@ import {createLink,openLink} from './portable.js';
 import {measure,measureRegion} from './measurement.js';
 import {lang,t,bindScreen,bindText,bindCityText,cityDisplay,localizedURL,cityQuery} from './i18n.js';
 import { loadArrival } from './arrival.js';
-import { cities, LAPLAND, cityName, findCities, exactCity, cleanPlace, distance, makeShortLink, readShortLink, inkPath, landmarkId } from './greeting.js';
+import { cities, LAPLAND, cityName, findCities, exactCity, cleanPlace, distance, makeLink, makeShortLink, readShortLink, inkPath, landmarkId } from './greeting.js';
 import { advance, bearing, decodeRoute, encodeRoute, makeTrack, hasCoordinates } from './route.js';
 import { unlockAudio, playCue, playAmbience, toggleMuted, isMuted } from './music.js';
 
@@ -419,6 +419,30 @@ function bindSound(kind,start = false) {
   teardown = () => { previous(); stop(); };
 }
 
+const isWeChat = () => /MicroMessenger/i.test(navigator.userAgent || '');
+async function copyText(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* Fall back to execCommand for older WebViews such as WeChat. */ }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.readOnly = true;
+  area.style.cssText = 'position:fixed;opacity:0;top:0;left:0;pointer-events:none';
+  document.body.append(area);
+  try {
+    area.focus();
+    area.setSelectionRange(0, text.length);
+    return document.execCommand?.('copy') === true;
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+  }
+}
+
 const savedLinks = new WeakMap();
 function share(card) {
   show(`<section class="screen delivery">
@@ -468,7 +492,7 @@ function share(card) {
     if (!linkField.isConnected) return;
     url = linkField.value = localizedURL(link);
     shareButton.disabled = copyButton.disabled = false;
-    bindText(shareButton,'Share greeting');
+    bindText(shareButton,isWeChat()?'Copy link for WeChat':'Share greeting');
     bindText(copyButton,'Copy link');
     label('#share-status',message);
   }
@@ -481,7 +505,8 @@ function share(card) {
       const payload={...card,shape:card.shape||'star'};
       entry={snapshot,link:makeShortLink(payload,location.href)
         .then(shortUrl=>({url:shortUrl,short:true}))
-        .catch(()=>createLink({...payload,lang:lang()},location.href).then(fullUrl=>({url:fullUrl,short:false})))};
+        .catch(()=>createLink({...payload,lang:lang()},location.href).then(fullUrl=>({url:fullUrl,short:false})))
+        .catch(()=>({url:makeLink(payload,location.href),short:false}))};
       savedLinks.set(card,entry);
     }
     try {
@@ -498,21 +523,23 @@ function share(card) {
   prepare();
   $('#link').addEventListener('focus',event => event.target.select());
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      label('#share-status','Link copied.');
-    } catch {
-      const field = $('#link');
-      field.hidden = false;
-      field.focus();
-      field.select();
-      label('#share-status','Select and copy this link.');
+    if (await copyText(url)) {
+      label('#share-status',isWeChat()?'Link copied — paste it in a WeChat chat to send.':'Link copied.');
+      return;
     }
+    const field = $('#link');
+    field.hidden = false;
+    field.focus();
+    field.setSelectionRange?.(0, url.length);
+    field.select();
+    label('#share-status','Select and copy this link.');
   }
   on('#copy',()=>url && copy());
   on('#share',async () => {
     if (!url) return prepare();
     measure('share_intent');
+    // WeChat's in-app navigator.share omits the card URL and cannot open contacts without JS-SDK.
+    if (isWeChat()) { await copy(); return; }
     const data = {title: t('Christmas for ' + card.to), url};
     if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
       try { await navigator.share(data); return; } catch (error) { if (error.name === 'AbortError') return; }

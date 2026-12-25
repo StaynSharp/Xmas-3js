@@ -16,7 +16,7 @@ export async function createLink(input,base='https://xmas.staynsharp.com/'){
   if(!data.personalOrigin&&data.from.label==='Rovaniemi, Finnish Lapland'&&data.from.lat===66.5039&&data.from.lon===25.7294)delete data.from;
   if(!data.destination)delete data.destination;
   if(data.bank==='smooth')delete data.bank;
-  const stream=new Blob([JSON.stringify({...data,id:crypto.randomUUID()})]).stream().pipeThrough(new CompressionStream('deflate'));
+  const stream=new Blob([JSON.stringify({...data,id:crypto.randomUUID?.()})]).stream().pipeThrough(new CompressionStream('deflate'));
   const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
   url.hash='w='+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
   return url.href;
