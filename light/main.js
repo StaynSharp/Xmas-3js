@@ -5,11 +5,25 @@ let seed=534
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(46,1,.05,100), overlay=new T.Scene(), flat=new T.OrthographicCamera(-1,1,1,-1,.01,30)
 flat.position.z=8
-const renderer=new T.WebGLRenderer({canvas:$('#sky'),antialias:true}), ice=new T.WebGLRenderer({canvas:$('#ice'),antialias:true,alpha:true})
+function makeLightRenderer(canvas,alpha=false){
+ const attempts=[
+  ['webgl2',{alpha,antialias:true}],
+  ['webgl2',{alpha,antialias:false,powerPreference:'low-power'}],
+  ['webgl',{alpha,antialias:true}],
+  ['webgl',{alpha,antialias:false,powerPreference:'low-power'}]
+ ]
+ for(const [kind,opts] of attempts){
+  const context=canvas.getContext(kind,opts)
+  if(context){try{return new T.WebGLRenderer({canvas,context,antialias:opts.antialias})}catch{}}
+ }
+ return null
+}
+const renderer=makeLightRenderer($('#sky'),false), ice=makeLightRenderer($('#ice'),true)
+const webglReady=Boolean(renderer&&ice)
 let w,h,unit,distance,dpr,dirty=true
 function resize(){
  dirty=true;w=innerWidth;h=innerHeight;unit=Math.min(w*.38,h*.208);dpr=Math.min(devicePixelRatio,2)
- for(const r of [renderer,ice]){r.setPixelRatio(dpr);r.setSize(w,h,false)}
+ for(const r of [renderer,ice]){if(r){r.setPixelRatio(dpr);r.setSize(w,h,false)}}
  flat.left=-w/2/unit;flat.right=-flat.left;flat.top=h/2/unit;flat.bottom=-flat.top;flat.updateProjectionMatrix()
  cam.aspect=w/h;cam.updateProjectionMatrix();distance=Math.max(13.9,6.4/cam.aspect)
 }
@@ -271,8 +285,8 @@ function frame(ms){
  flake.scale.setScalar((.18+.82*k)*(1-.87*f)*size);flake.rotation.z=reduced.matches?0:(1-k)*-.75+.09*sin(t)+f*tau;flake.rotation.y=reduced.matches?0:.22*sin(t*1.2)
  flake.position.set(.36*f,(-2.1*f+.03*sin(t))*h/unit/13,0)
  }
- if(dirty||phase==='flight'||phase==='end'){renderer.render(scene,cam);dirty=false}
- ice.render(overlay,flat)
+ if(renderer&&(dirty||phase==='flight'||phase==='end')){renderer.render(scene,cam);dirty=false}
+ if(ice)ice.render(overlay,flat)
 }
 function startCombined() {
  if(!surprise)return
@@ -295,6 +309,11 @@ else try{
  recipient=true;freeze(true);$('label').hidden=true;$('#reset').hidden=true;$('#again').addEventListener('click',()=>{$('label').hidden=false})
  }}
 }catch{}
-requestAnimationFrame(frame)
-
-renderCopy()
+if(webglReady){
+ requestAnimationFrame(frame)
+ renderCopy()
+}else{
+ renderCopy()
+ $('header p').textContent=tr('3D graphics are unavailable in this browser. You can return to your letter or open in another browser.','当前浏览器暂不支持 3D 画面，你可以返回贺卡或换浏览器打开。')
+ $('#start').hidden=true;$('#hint').hidden=true;$('#end').hidden=false;$('#share').hidden=true
+}
