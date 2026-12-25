@@ -30,7 +30,7 @@ You can prepare personalized 3D Three.js Christmas greetings (Santa flight to an
   - **Never start with or repeat "Merry Christmas" / "圣诞快乐"** inside the note (the rendered card already displays a large `For <Name>` + `Merry Christmas` / `圣诞快乐` heading right above the note).
   - Do **not** narrate or explain the crystal shape inside the note text.
 - Separate **letter approval (Stage 2)** from **messaging dispatch approval (Stage 3)**:
-  - **Stage 2:** show cozy human-readable postcard previews (`To · City · Shape` + note) and ask *"Want to tweak any line, or shall I seal the envelopes?"*
+  - **Stage 2:** show cozy human-readable postcard previews (`To · City · Shape` + note) and, before sealing, do **one quick double-check for any recipient missing a destination city** (e.g., *"Before I seal these, I still don't have a city for [names]—want to add one so Santa flies over their skyline, or leave it as snowy Lapland?"*). Ask *"Want to tweak any line, or shall I seal the envelopes?"*
   - **Stage 3:** seal the `#w=` links. If connected messaging tools exist (e.g., Hermes with WhatsApp, email, Telegram, Feishu), show the **exact dispatch list (channel · recipient handle · exact message · exact link)** and wait for explicit **"Approve & send"** confirmation before calling any send tool.
 
 ## 4-step workflow

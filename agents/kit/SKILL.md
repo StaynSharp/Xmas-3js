@@ -39,8 +39,10 @@ Use a clear 3-stage rhythm:
    repeat "Merry Christmas" / "圣诞快乐"** (the card already renders that
    heading above the note), and do not narrate the crystal shape in the note.
    Present cozy, human-readable postcard previews (`To · City · Shape` + note,
-   plus departure if given)—never raw JSON—and ask if anything should be
-   tweaked before sealing.
+   plus departure if given)—never raw JSON. Before sealing, do **one quick
+   double-check for any recipient missing a destination city** (offer to add
+   their city so Santa flies over their skyline, or leave it as snowy Lapland)
+   and ask if anything should be tweaked before sealing.
 3. **Stage 3 — Seal & dispatch approval (required before any send):** Seal the
    private `#w=` links locally. Before calling any connected messaging tool,
    present the **exact dispatch table** (channel, recipient handle, exact
