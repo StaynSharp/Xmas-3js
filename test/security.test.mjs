@@ -318,3 +318,39 @@ test('CLI and connected kit enforce symlink/permission/size safety, bidi spoofin
     assert.match(doc, /untrusted data/i, `${docPath} must warn about untrusted data`);
   }
 });
+
+test('unlisted /p/<token> private stats route requires STATS_TOKEN and sends noindex/no-store', async () => {
+  const token = 'A'.repeat(32);
+  const wrong = 'B'.repeat(32);
+  const mockCounts = {
+    prepare(sql) {
+      return {
+        async all() {
+          if (sql.includes('region_counts')) return {results: [{lat: 25, lon: 115, total: 4}]};
+          return {results: [
+            {event: 'link_ready', total: 12},
+            {event: 'share_intent', total: 9},
+            {event: 'unwrap', total: 7},
+            {event: 'arrival_failed', total: 1}
+          ]};
+        }
+      };
+    }
+  };
+  const baseEnv = fullEnv({API_READ_LIMITER: makeLimiter(20), COUNTS: mockCounts});
+  for (const p of ['/p', '/p/', '/p/short', '/p/' + wrong, '/p/' + token]) {
+    assert.equal((await worker.fetch(new Request(ORIGIN + p), baseEnv)).status, 404, p);
+  }
+  const authedEnv = {...baseEnv, STATS_TOKEN: token};
+  assert.equal((await worker.fetch(new Request(ORIGIN + '/p/' + wrong), authedEnv)).status, 404);
+  const ok = await worker.fetch(new Request(ORIGIN + '/p/' + token), authedEnv);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('X-Robots-Tag'), 'noindex, nofollow, noarchive');
+  assert.equal(ok.headers.get('Cache-Control'), 'no-store');
+  assert.equal(ok.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.equal(ok.headers.get('X-Frame-Options'), 'DENY');
+  const html = await ok.text();
+  assert.match(html, /Links made<b>12<\/b>/);
+  assert.match(html, /Gifts opened<b>7<\/b>/);
+  assert.match(html, /25°/);
+});

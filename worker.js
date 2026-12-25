@@ -3,6 +3,7 @@ import { onRequestGet } from './functions/api/location.js';
 import { getCities } from './functions/api/cities.js';
 import { onRequestGet as getLandmark } from './functions/api/landmark.js';
 import { gifts, GiftStore } from './functions/api/gifts.js';
+import { privateStats } from './functions/private-stats.js';
 
 export { GiftStore };
 
@@ -125,6 +126,16 @@ export default {
         }
 
         return apiError(404);
+      }
+
+      if (url.pathname === '/p' || url.pathname === '/p/' || url.pathname.startsWith('/p/')) {
+        if (request.method !== 'GET' && request.method !== 'HEAD') return apiError(404);
+        const match = /^\/p\/([A-Za-z0-9_-]{24,64})$/.exec(url.pathname);
+        if (!match) return apiError(404);
+        const limited = await checkRateLimit(env?.API_READ_LIMITER, request);
+        if (limited) return limited;
+        const page = await privateStats(request, env, match[1]);
+        return page ?? apiError(404);
       }
 
       if ((request.method === 'GET' || request.method === 'HEAD') && /^\/g\/[A-Za-z0-9]{10}$/.test(url.pathname)) {
