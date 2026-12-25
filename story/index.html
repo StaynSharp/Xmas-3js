@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="./style.css">
-<script>const storyLang=new URLSearchParams(location.search).get('lang');if(storyLang==='zh'||(!storyLang&&navigator.language.toLowerCase().startsWith('zh'))) document.documentElement.lang='zh-Hans'</script>
+<script src="./lang-init.js"></script>
 <header>
 <div class="sky" aria-hidden="true"><div id="snow"></div><div class="moon"></div><img class="village" alt="" src="./village.svg">
 <svg class="letter" viewBox="0 0 640 340">
@@ -70,7 +70,7 @@
 <p data-zh="我和 Codex 一起用 Three.js 做了这段小小的仪式。手机在你打开链接时画出雪花，连每一颗光点也由浏览器实时生成。">I made this small ritual with Codex and Three.js. Your phone draws the snowflake as you open the link; even the little points of light are generated in the browser.</p>
 <a class="source" href="../light/?lang=en" data-zh="亲手画一片雪花 ↗">Draw your own snowflake ↗</a></div></section>
 </main>
-<aside class="privacy-note"><strong data-zh="一个安静的承诺">A quiet promise</strong><p data-zh="新卡片的内容就在链接本身。我们不会把你的联系人或消息存到服务器上，仅保留匿名汇总次数与粗粒度 5° 区域计数，供创作者私有看板使用。">For new cards, the card lives in the link itself. We do not store your contacts or messages on our servers. We keep only anonymous aggregate counts and coarse 5° region counts for an owner-only private dashboard.</p></aside>
+<aside class="privacy-note"><strong data-zh="一个安静的承诺">A quiet promise</strong><p data-zh="单张贺卡使用浏览器端到端加密短链接（服务器只存密文，解密密钥仅留在你的链接里），AI 批量贺卡则随链接本身传递。我们不保存联系人或可读正文，仅保留匿名汇总次数与粗粒度 5° 区域计数，供创作者私有看板使用。">Single cards use end-to-end encrypted short links (the server stores ciphertext only, while the decryption key stays in your link); AI batch cards live in the link fragment itself. We store no contacts or readable messages, keeping only anonymous aggregate totals and coarse 5° region counts for an owner-only private dashboard.</p></aside>
 <footer><small>✦</small><h2 data-zh="刚才，你想起了谁？">Who came to mind?</h2><p data-zh="趁着圣诞，给那个人写张卡吧。">Send a little Christmas their way.</p><a class="send" href="/?window=1&lang=en" data-zh="写张圣诞卡 ↗">Send a Christmas card ↗</a><aside>Created by Staynsharp　 /　 Iterate. Learn. Stay Sharp.</aside></footer>
 <dialog aria-label="Christmas film"><button id="close" aria-label="Close">×</button><video controls playsinline preload="none"></video></dialog>
 <script src="./story.js"></script>

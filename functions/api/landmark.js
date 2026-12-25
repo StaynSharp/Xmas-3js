@@ -152,7 +152,11 @@ function neighbors([x,y], zoom, count) {
 let tilePattern, patternExpiry = 0;
 async function getTilePattern() {
   if (Date.now() < patternExpiry) return tilePattern;
-  const response = await fetch(tileOrigin + '/planet', {signal:AbortSignal.timeout(4000),headers:userAgent});
+  const response = await fetch(tileOrigin + '/planet', {
+    signal:AbortSignal.timeout(4000),
+    headers:userAgent,
+    redirect:'error'
+  });
   if (!response.ok) throw new Error('The tile catalog is unavailable');
   const pattern = (await response.json())?.tiles?.[0];
   if (typeof pattern !== 'string' ||
@@ -165,7 +169,9 @@ async function getTilePattern() {
 
 async function loadLayers(pattern, tiles, layer, signal, requestTiles = new Map()) {
   const results = await Promise.allSettled(tiles.map(async tile => {
+    if (!Number.isInteger(tile.zoom) || !Number.isInteger(tile.x) || !Number.isInteger(tile.y)) return [];
     const url = pattern.replace('{z}',tile.zoom).replace('{x}',tile.x).replace('{y}',tile.y);
+    if (new URL(url).origin !== tileOrigin) return [];
     const cacheKey = `${layer}:${url}`;
     if (!requestTiles.has(cacheKey)) requestTiles.set(cacheKey,fetchLayer(url,tile,layer,signal));
     return requestTiles.get(cacheKey);
@@ -174,7 +180,7 @@ async function loadLayers(pattern, tiles, layer, signal, requestTiles = new Map(
 }
 
 async function fetchLayer(url,tile,layer,signal) {
-    const response = await fetch(url,{signal,headers:userAgent});
+    const response = await fetch(url,{signal,headers:userAgent,redirect:'error'});
     if (!response.ok || !response.body) return [];
     const reader = response.body.getReader();
     const chunks = [];
@@ -287,7 +293,8 @@ async function wikipediaLandmarks(lat, lon, pinned) {
   });
   const response = await fetch(url,{
     signal:AbortSignal.timeout(3500),
-    headers:userAgent
+    headers:userAgent,
+    redirect:'error'
   });
   if (!response.ok) return [];
   const pages = (await response.json())?.query?.pages || [];
@@ -350,22 +357,33 @@ async function discover(lat, lon, pinned, pinnedId) {
   return alternatives.find(Boolean) || null;
 }
 
-const headers = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'};
+const securityHeaders = {
+  'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'no-referrer'
+};
+const headers = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...securityHeaders};
 export async function onRequestGet({request, waitUntil}) {
-  const params = new URL(request.url).searchParams;
+  const requestUrl = new URL(request.url);
+  if (requestUrl.search.length > 256) return new Response('null',{status:400,headers});
+  const params = requestUrl.searchParams;
   const latText = params.get('lat'), lonText = params.get('lon'), id = params.get('id');
-  if (!latText?.trim() || !lonText?.trim()) return new Response('null',{status:400,headers});
+  if (!latText?.trim() || !lonText?.trim() || latText.length > 16 || lonText.length > 16) {
+    return new Response('null',{status:400,headers});
+  }
+  if (id !== null && (id.length > 24 || !idPattern.test(id))) {
+    return new Response('null',{status:400,headers});
+  }
   const lat = Number(latText), lon = Number(lonText);
   if (!Number.isFinite(lat) || Math.abs(lat) > maxMercatorLat || !Number.isFinite(lon) || Math.abs(lon) > 180) {
     return new Response('null',{status:400,headers});
   }
   const profile = knownLandmark(lat,lon,id);
-  if (profile) return Response.json(profile,{headers:{'Cache-Control':'public, max-age=3600'}});
+  if (profile) return Response.json(profile,{headers:{...securityHeaders,'Cache-Control':'public, max-age=3600'}});
   const pinned = id ? readId(id,lat,lon) : undefined;
   if (id && !pinned) return new Response('null',{status:400,headers});
   // Bucket adjacent requests so repeat greetings toward one city use one cached result.
   const centerLat = Number(lat.toFixed(3)), centerLon = Number(lon.toFixed(3));
-  const cacheUrl = new URL(request.url);
+  const cacheUrl = new URL(requestUrl.origin);
   cacheUrl.pathname = '/api/landmark-cache-v3';
   cacheUrl.search = new URLSearchParams({lat:centerLat,lon:centerLon,id:id || ''}).toString();
   const cache = globalThis.caches?.default;
@@ -377,7 +395,9 @@ export async function onRequestGet({request, waitUntil}) {
     // Derive search coordinates from the tile center so cache hits are deterministic.
     const landmark = await discover(centerLat,centerLon,pinned,id) ||
       (pinned ? await discover(centerLat,centerLon,undefined,null) : null);
-    const response = Response.json(landmark,{headers:{'Cache-Control':landmark?'public, max-age=604800':'public, max-age=900'}});
+    const response = Response.json(landmark,{
+      headers:{...securityHeaders,'Cache-Control':landmark?'public, max-age=604800':'public, max-age=900'}
+    });
     if (cache && waitUntil) waitUntil(cache.put(cacheUrl.href,response.clone()).catch(()=>{}));
     return response;
   } catch {

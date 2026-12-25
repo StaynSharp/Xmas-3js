@@ -3,7 +3,7 @@ const cityRows = [
   ['Pisa, Italy',43.72,10.4],['Giza, Egypt',30.01,31.21],['Agra, India',27.18,78.01],['Rio de Janeiro, Brazil',-22.91,-43.18],
   ['Shanghai, China',31.23,121.47],['Beijing, China',39.90,116.41],['Shenzhen, China',22.54,114.06],
   ['Guangzhou, China',23.13,113.26],['Hangzhou, China',30.27,120.16],['Chengdu, China',30.57,104.07],
-  ['Hong Kong',22.32,114.17],['Taipei, Taiwan',25.03,121.57],['Tokyo, Japan',35.68,139.69],
+  ['Hong Kong',22.32,114.17],['Taipei, China',25.03,121.57],['Tokyo, Japan',35.68,139.69],
   ['Osaka, Japan',34.69,135.50],['Seoul, South Korea',37.57,126.98],['Singapore',1.35,103.82],
   ['Bangkok, Thailand',13.76,100.50],['Kuala Lumpur, Malaysia',3.14,101.69],['Manila, Philippines',14.60,120.98],
   ['Jakarta, Indonesia',-6.21,106.85],['Delhi, India',28.61,77.21],['Mumbai, India',19.08,72.88],

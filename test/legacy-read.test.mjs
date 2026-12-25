@@ -33,7 +33,10 @@ test('encrypted short-link POST and GET round-trip through GiftStore while PUT/D
     return stores.get(name);
   }
 
+  const allow = {limit: async () => ({success: true})};
   const env = {
+    GIFT_WRITE_LIMITER: allow,
+    GIFT_READ_LIMITER: allow,
     GIFTS: {
       idFromName: name => name,
       get: name => ({fetch: (req, init) => getStore(name).store.fetch(new Request(req, init))})

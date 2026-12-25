@@ -1,8 +1,13 @@
-// Optional Cloudflare Pages endpoint. The UI calls it only after a user gesture.
+// Optional Cloudflare Pages/Workers endpoint. The UI calls it only after a user gesture.
 export function onRequestGet({ request }) {
   const { city, country, latitude, longitude } = request.cf || {};
   const lat = Number(latitude), lon = Number(longitude);
-  const headers = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
+  const headers = {
+    'Cache-Control': 'no-store',
+    'Content-Type': 'application/json',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer'
+  };
   if (!city || latitude == null || longitude == null || !Number.isFinite(lat) || !Number.isFinite(lon)) {
     return new Response('{}', { status: 404, headers });
   }

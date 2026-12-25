@@ -9,7 +9,29 @@ const GIFTS_PER_MINUTE = 120;
 const GIFTS_PER_DAY = 2_000;
 const GIFT_COUNT_BUDGET = 100_000;
 const GIFT_BYTE_BUDGET = 512 * 1024 * 1024;
-const responseHeaders = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'};
+const responseHeaders = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer'
+};
+// Lazily initialized per-isolate ephemeral random salt (workerd forbids crypto.getRandomValues at module evaluation time).
+let clientSalt;
+function getClientSalt() {
+  return clientSalt ??= crypto.getRandomValues(new Uint8Array(32));
+}
+
+async function clientDigest(ip) {
+  const trimmed = ip?.trim();
+  if (!trimmed) return 'unknown';
+  const salt = getClientSalt();
+  const encoded = new TextEncoder().encode(trimmed);
+  const input = new Uint8Array(salt.length + 1 + encoded.length);
+  input.set(salt, 0);
+  input[salt.length] = 58;
+  input.set(encoded, salt.length + 1);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+}
 
 function randomId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -115,33 +137,43 @@ export class GiftStore {
 export async function gifts(request, env) {
   if (!env.GIFTS) return new Response('Greeting storage unavailable', {status: 503, headers: responseHeaders});
   const url = new URL(request.url);
+  if (url.search) return new Response('Not found', {status: 404, headers: responseHeaders});
   if (request.method === 'POST' && url.pathname === '/api/gifts') {
-    if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) {
+    const fetchSite = request.headers.get('Sec-Fetch-Site');
+    if ((request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) ||
+        (fetchSite && fetchSite !== 'same-origin')) {
       return new Response('Invalid origin', {status: 403, headers: responseHeaders});
     }
     if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) {
       return new Response('Expected JSON', {status: 415, headers: responseHeaders});
     }
-    const size = Number(request.headers.get('Content-Length'));
-    if (size > LIMIT) return new Response('Greeting too large', {status: 413, headers: responseHeaders});
+    if (request.headers.has('Content-Length')) {
+      const size = Number(request.headers.get('Content-Length'));
+      if (!Number.isSafeInteger(size) || size < 0) {
+        return new Response('Invalid length', {status: 400, headers: responseHeaders});
+      }
+      if (size > LIMIT) return new Response('Greeting too large', {status: 413, headers: responseHeaders});
+    }
     const body = await readGreeting(request);
     if (body === null) return new Response('Greeting too large', {status: 413, headers: responseHeaders});
     let value;
     try { value = JSON.parse(body); } catch { return new Response('Invalid greeting', {status: 400, headers: responseHeaders}); }
     if (!value || value.v !== 1 || typeof value.iv !== 'string' || value.iv.length !== 16 ||
-        typeof value.data !== 'string' || value.data.length < 24 || !ENCRYPTED.test(value.iv) || !ENCRYPTED.test(value.data)) {
+        typeof value.data !== 'string' || value.data.length < 24 || value.data.length > LIMIT ||
+        !ENCRYPTED.test(value.iv) || !ENCRYPTED.test(value.data)) {
       return new Response('Invalid encrypted greeting', {status: 400, headers: responseHeaders});
     }
     const id = randomId();
     const stub = env.GIFTS.get(env.GIFTS.idFromName(id));
     const payload = JSON.stringify({v: 1, iv: value.iv, data: value.data});
     const admission = env.GIFTS.get(env.GIFTS.idFromName(ADMISSION_OBJECT));
+    const clientToken = await clientDigest(request.headers.get('CF-Connecting-IP'));
     try {
       const allowed = await admission.fetch('https://gift.internal/admit', {
         method: 'POST',
         headers: {
           'X-Gift-Bytes': String(payload.length),
-          'X-Gift-Client': request.headers.get('CF-Connecting-IP') || 'unknown'
+          'X-Gift-Client': clientToken
         }
       });
       if (allowed.status === 429 || allowed.status === 503) return allowed;

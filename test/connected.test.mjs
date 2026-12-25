@@ -12,7 +12,8 @@ test('private tool delivery requires positive approval, unique users, matching a
    await deliver([row],{...host,resolve:async(...args)=>({...await resolve(...args),...patch})});
  await assert.rejects(deliver([row,row],host));
  assert.equal(n,0);
- const next={...row,channel:'lark',link:await createLink({to:'Second',note:'Hi'})};
+ const next={...row,channel:'lark',handle:'b',link:await createLink({to:'Second',note:'Hi'})};
+ await assert.rejects(deliver([row,{...row,channel:'lark',link:next.link}],host),/duplicate targets/i);
  const result=await deliver([row,next,{channel:'X'}],{...host,review:async items=>Object.isFrozen(items)&&items.every(Object.isFrozen)});
  assert.deepEqual(result.map(r=>r.status),['submitted','submitted','manual']);assert.equal(n,2);
  assert.deepEqual(await deliver([row],{...host,send:async()=>{n++;throw Error()}}),[{status:'unknown'}]);assert.equal(n,3);

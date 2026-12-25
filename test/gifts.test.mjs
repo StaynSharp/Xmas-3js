@@ -106,16 +106,22 @@ test('concurrent allocations share the last minute slot', async t => {
   assert.equal(server.requests.filter(id => id !== ADMISSION).length, 1);
 });
 
-test('a client at the short-link burst limit receives a retry time', async t => {
+test('a client at the short-link burst limit receives a retry time without storing raw IPs', async t => {
   t.mock.method(Date, 'now', () => NOW);
   const server = app();
-  const admission = server.object(ADMISSION);
-  admission.clientWindow = Math.floor(NOW / MINUTE);
-  admission.clientAttempts.set('192.0.2.1', 12);
+  for (let i = 0; i < 12; i += 1) {
+    assert.equal((await server.request(PATH, post())).status, 201);
+  }
   const denied = await server.request(PATH, post());
   assert.equal(denied.status, 429);
   assert.equal(denied.headers.get('Retry-After'), '40');
-  assert.deepEqual(server.requests, [ADMISSION]);
+  const admission = server.object(ADMISSION);
+  assert.equal(admission.clientAttempts.has('192.0.2.1'), false);
+  for (const key of admission.clientAttempts.keys()) {
+    assert.match(key, /^[a-f0-9]{64}$/);
+  }
+  const persisted = JSON.stringify(await admission.storage.get('admission-budget'));
+  assert.doesNotMatch(persisted, /192\.0\.2\.1/);
 });
 
 test('a fresh day starts a new daily allowance and preserves cumulative counts', async t => {

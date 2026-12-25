@@ -31,51 +31,61 @@ export function measureRegion(lat, lon) {
     mode:'same-origin',credentials:'omit',keepalive:true,redirect:'error'}).catch(()=>{});
 }
 
+const responseHeaders = Object.freeze({
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer'
+});
+
 function validOrigin(request, url) {
+  const site = request.headers.get('Sec-Fetch-Site');
+  if (site && site !== 'same-origin') return false;
   return request.headers.get('Origin')===url.origin ||
-    (request.headers.get('Origin')==='null' && request.headers.get('Sec-Fetch-Site')==='same-origin');
+    (request.headers.get('Origin')==='null' && site==='same-origin');
 }
 
 async function hasBody(request) {
+  if (Number(request.headers.get('Content-Length')) > 0) return true;
   if (!request.body) return false;
   const reader = request.body.getReader();
   try {
     const {done} = await reader.read();
+    if (!done) await reader.cancel().catch(() => {});
     return !done;
   } finally { reader.releaseLock(); }
 }
 
 export async function recordEvent(request,env) {
   const url=new URL(request.url);
-  if (!env.COUNTS || request.method!=='POST' || !validOrigin(request,url) || url.search) {
-    return new Response(null,{status:404});
+  if (!env.COUNTS || request.method!=='POST' || url.pathname.length > 64 || !validOrigin(request,url) || url.search) {
+    return new Response(null,{status:404,headers:responseHeaders});
   }
   const rest=url.pathname.slice('/api/event/'.length);
   if (rest.startsWith('region/')) {
     const match=/^region\/(-?\d{1,2})\/(-?\d{1,3})$/.exec(rest);
-    if (!match) return new Response(null,{status:404});
+    if (!match) return new Response(null,{status:404,headers:responseHeaders});
     const lat=Number(match[1]), lon=Number(match[2]);
-    if (lat<-90||lat>90||lat%5!==0||lon<-180||lon>180||lon%5!==0) return new Response(null,{status:404});
-    if (await hasBody(request)) return new Response(null,{status:404});
+    if (lat<-90||lat>90||lat%5!==0||lon<-180||lon>180||lon%5!==0) return new Response(null,{status:404,headers:responseHeaders});
+    if (await hasBody(request)) return new Response(null,{status:404,headers:responseHeaders});
     const bucket=`${lat},${lon}`;
     try {
       await env.COUNTS.prepare(
         'INSERT INTO region_counts(bucket,lat,lon,total) VALUES(?,?,?,1) ON CONFLICT(bucket) DO UPDATE SET total=total+1'
       ).bind(bucket,lat,lon).run();
     } catch {
-      return new Response(null,{status:503});
+      return new Response(null,{status:503,headers:responseHeaders});
     }
-    return new Response(null,{status:204});
+    return new Response(null,{status:204,headers:responseHeaders});
   }
   if (!events.includes(rest) || await hasBody(request)) {
-    return new Response(null,{status:404});
+    return new Response(null,{status:404,headers:responseHeaders});
   }
   try {
     await env.COUNTS.prepare('UPDATE counts SET total=total+1 WHERE event=?').bind(rest).run();
   } catch {
-    return new Response(null,{status:503});
+    return new Response(null,{status:503,headers:responseHeaders});
   }
-  return new Response(null,{status:204});
+  return new Response(null,{status:204,headers:responseHeaders});
 }
 
 export async function readMap(env) {
