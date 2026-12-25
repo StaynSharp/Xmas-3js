@@ -891,14 +891,15 @@ function rooftop(card, viewer = false, preview = false, landmark = null, opened 
   }
   Promise.all([import('./flight.js'),landmark?.response]).then(([{createFlight}]) => {
     if (done) return;
-    const model=landmark?.value;
-    if (landmark && !model) throw new Error('Missing arrival');
+    const model=landmark?.value || null;
     renderer=createFlight(host,card.ink,model);
     if (!renderer) throw new Error('Missing renderer');
     if (model) {
       label('#roof-line',model.label);
       host.dataset.skyline=model.skyline || model.wikidata || 'legacy';
       $('#map-credit').hidden=model.source!=='OpenStreetMap';
+    } else if (landmark) {
+      label('#roof-line','');
     }
     function draw(now) {
       let elapsed = reduced.matches ? 3.2 : start === undefined ? 0 : Math.max(0,(now-start)/1000);

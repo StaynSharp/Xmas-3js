@@ -27,6 +27,8 @@ test('invalid inputs stay unresolved and preset cities use geographic context',a
   t.mock.method(globalThis,'fetch',async url=>Response.json(JSON.parse(await readFile(url))));
   assert.equal(await cityRecipe({label:'Unmapped'}),null);
   assert.equal(await cityRecipe({lat:0,lon:0,id:123}),null);
+  const rounded=await cityRecipe({id:1809858,lat:23.13,lon:113.26});
+  assert.ok(rounded && rounded.confidence==='local');
   const missing=[];
   for(const place of cities) if (!await cityRecipe(place)) missing.push(place.label);
   assert.deepEqual(missing,[]);

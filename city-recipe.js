@@ -10,9 +10,12 @@ export function recipeShard({lat,lon}) {
 
 async function shard(key) {
   if (!shards.has(key)) {
-    const pending = fetch(new URL('./recipe-data/'+key+'.json', import.meta.url), {signal:AbortSignal.timeout(5000)})
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+    const pending = fetch(new URL('./recipe-data/'+key+'.json', import.meta.url), controller ? {signal:controller.signal} : undefined)
       .then(response => response.ok ? response.json() : null)
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => { if (timer) clearTimeout(timer); });
     shards.set(key,pending);
     if (shards.size > 8) shards.delete(shards.keys().next().value);
     pending.then(rows => { if (!rows && shards.get(key)===pending) shards.delete(key); });
@@ -38,8 +41,11 @@ export async function cityRecipe(place) {
       !Number.isFinite(place.lon) || Math.abs(place.lon)>180) return null;
   const rows = await shard(recipeShard(place));
   if (!Array.isArray(rows)) return null;
-  if (place.id) return decodeRecipe(rows.find(r=>r[0]===place.id &&
-    Math.abs(place.lat-r[1])<.0001 && Math.abs(place.lon-r[2])<.0001));
+  if (place.id) {
+    const exact = decodeRecipe(rows.find(r=>r[0]===place.id &&
+      Math.abs(place.lat-r[1])<.05 && Math.abs(place.lon-r[2])<.05));
+    if (exact) return exact;
+  }
   // Older cards and built-in presets lack IDs. Use local surroundings only.
   let best, radius=15;
   for (const row of rows) {

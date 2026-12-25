@@ -959,11 +959,26 @@ function festiveLights(group,city,style){
   return lights.uniforms.clock;
 }
 
+function makeRenderer(canvas) {
+  const attempts = [
+    ['webgl2', { alpha: false, antialias: true }],
+    ['webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }],
+    ['webgl', { alpha: false, antialias: true }],
+    ['webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }],
+  ];
+  for (const [kind, opts] of attempts) {
+    const context = canvas.getContext(kind, opts);
+    if (context) {
+      try { return new T.WebGLRenderer({ canvas, context, antialias: opts.antialias }); } catch {}
+    }
+  }
+  return null;
+}
+
 export function createFlight(host,signature,landmark) {
   const canvas=document.createElement('canvas');
-  const context=canvas.getContext('webgl2',{alpha:false,antialias:true})||canvas.getContext('webgl',{alpha:false,antialias:true});
-  if(!context) return null;
-  const renderer=new T.WebGLRenderer({canvas,context,antialias:true});
+  const renderer=makeRenderer(canvas);
+  if(!renderer) return null;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.setClearColor(ink);
@@ -1186,9 +1201,8 @@ export function createFlight(host,signature,landmark) {
 
 export function createRoom(host,signature,variant) {
   const canvas=document.createElement('canvas');
-  const context=canvas.getContext('webgl2',{alpha:false,antialias:true})||canvas.getContext('webgl',{alpha:false,antialias:true});
-  if(!context) return null;
-  const renderer=new T.WebGLRenderer({canvas,context,antialias:true});
+  const renderer=makeRenderer(canvas);
+  if(!renderer) return null;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.setClearColor(0x101b26);

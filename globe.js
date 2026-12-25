@@ -125,7 +125,11 @@ void main(){
 
 export function createGlobe(host, from, destination, ink=[]) {
   let renderer;
-  try { renderer = new T.WebGLRenderer({antialias:true,alpha:true}); } catch { return null; }
+  try {
+    renderer = new T.WebGLRenderer({antialias:true,alpha:true});
+  } catch {
+    try { renderer = new T.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'}); } catch { return null; }
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(55,1,.00012,15);
