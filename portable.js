@@ -13,7 +13,7 @@ export async function createLink(input,base='https://xmas.staynsharp.com/'){
   const data=readLink(new URL(full).hash);
   if(!data.ink.length)delete data.ink;
   if(!data.route)delete data.route;
-  if(!data.personalOrigin&&data.from.label==='Rovaniemi, Finnish Lapland'&&data.from.lat===66.5039&&data.from.lon===25.7294)delete data.from;
+  if(!data.personalOrigin&&(data.from.label==="Santa's Lapland"||data.from.label==='Rovaniemi, Finnish Lapland')&&data.from.lat===66.5039&&data.from.lon===25.7294)delete data.from;
   if(!data.destination)delete data.destination;
   if(data.bank==='smooth')delete data.bank;
   const stream=new Blob([JSON.stringify({...data,id:crypto.randomUUID?.()})]).stream().pipeThrough(new CompressionStream('deflate'));

@@ -1,4 +1,4 @@
-export const LAPLAND = { label: 'Rovaniemi, Finnish Lapland', lat: 66.5039, lon: 25.7294 };
+export const LAPLAND = { label: "Santa's Lapland", lat: 66.5039, lon: 25.7294 };
 const cityRows = [
   ['Pisa, Italy',43.72,10.4],['Giza, Egypt',30.01,31.21],['Agra, India',27.18,78.01],['Rio de Janeiro, Brazil',-22.91,-43.18],
   ['Shanghai, China',31.23,121.47],['Beijing, China',39.90,116.41],['Shenzhen, China',22.54,114.06],

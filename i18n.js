@@ -28,7 +28,7 @@ const words = new Map([
 ['Pick up the card','拿起贺卡'],['Put the card down','放下贺卡'],['Dear…','亲爱的……'],['To','收件人'],
 ['Your friend’s name','你想寄给谁？'],['Your message','你的祝福'],['I’m thinking of you this Christmas…','这个圣诞，我想起了你……'],
 ['Sign the tag','亲笔签名'],['· optional','· 选填'],['Optional signature drawing area','签名区，可留空'],
-['Clear drawing','清除签名'],['Choose the flight cities','这份心意寄往哪里？'],['From','从哪里寄出'],
+['Clear drawing','清除签名'],['Choose the flight cities','这份心意寄往哪里？'],['From','从哪里寄出'],["Santa's Lapland",'圣诞老人的拉普兰'],
 ['Suggest my city','查找我所在的城市'],['Use Lapland','从拉普兰出发'],['To city','寄到哪里'],['Search or enter a city','搜索或输入城市'],
 ['Choose a matching city to map the flight. A custom city name can also appear on the parcel.','从列表中选择城市即可规划航线。自填的城市名也能写在包裹上。'],
 ['City search data by','城市数据来源'],['Wrap the card','把贺卡交给圣诞老人'],['Looking for your approximate city…','正在查找你所在的城市……'],
@@ -55,8 +55,8 @@ function names(en, zh) {
   const translations=zh.split('|');
   en.split('|').forEach((s,i)=>places.set(s,translations[i]));
 }
-names('Rovaniemi|Finnish Lapland|Pisa|Giza|Agra|Rio de Janeiro|Shanghai|Beijing|Shenzhen|Guangzhou|Hangzhou|Chengdu|Hong Kong|Taipei|Tokyo|Osaka|Seoul|Singapore|Bangkok|Kuala Lumpur|Manila|Jakarta|Delhi|Mumbai|Dubai|London|Manchester|Dublin|Paris|Amsterdam|Berlin|Munich|Zurich|Vienna|Rome|Madrid|Barcelona|Lisbon|Stockholm|Oslo|Copenhagen|Helsinki|New York|Boston|Washington|Chicago|Seattle|San Francisco|Los Angeles|Austin|Miami|Vancouver|Toronto|Montreal|Mexico City|São Paulo|Buenos Aires|Sydney|Melbourne|Auckland|Cape Town|Nairobi',
-'罗瓦涅米|芬兰拉普兰|比萨|吉萨|阿格拉|里约热内卢|上海|北京|深圳|广州|杭州|成都|香港|中国台北|东京|大阪|首尔|新加坡|曼谷|吉隆坡|马尼拉|雅加达|德里|孟买|迪拜|伦敦|曼彻斯特|都柏林|巴黎|阿姆斯特丹|柏林|慕尼黑|苏黎世|维也纳|罗马|马德里|巴塞罗那|里斯本|斯德哥尔摩|奥斯陆|哥本哈根|赫尔辛基|纽约|波士顿|华盛顿|芝加哥|西雅图|旧金山|洛杉矶|奥斯汀|迈阿密|温哥华|多伦多|蒙特利尔|墨西哥城|圣保罗|布宜诺斯艾利斯|悉尼|墨尔本|奥克兰|开普敦|内罗毕');
+names("Santa's Lapland|Rovaniemi|Finnish Lapland|Pisa|Giza|Agra|Rio de Janeiro|Shanghai|Beijing|Shenzhen|Guangzhou|Hangzhou|Chengdu|Hong Kong|Taipei|Tokyo|Osaka|Seoul|Singapore|Bangkok|Kuala Lumpur|Manila|Jakarta|Delhi|Mumbai|Dubai|London|Manchester|Dublin|Paris|Amsterdam|Berlin|Munich|Zurich|Vienna|Rome|Madrid|Barcelona|Lisbon|Stockholm|Oslo|Copenhagen|Helsinki|New York|Boston|Washington|Chicago|Seattle|San Francisco|Los Angeles|Austin|Miami|Vancouver|Toronto|Montreal|Mexico City|São Paulo|Buenos Aires|Sydney|Melbourne|Auckland|Cape Town|Nairobi",
+'圣诞老人的拉普兰|罗瓦涅米|芬兰拉普兰|比萨|吉萨|阿格拉|里约热内卢|上海|北京|深圳|广州|杭州|成都|香港|中国台北|东京|大阪|首尔|新加坡|曼谷|吉隆坡|马尼拉|雅加达|德里|孟买|迪拜|伦敦|曼彻斯特|都柏林|巴黎|阿姆斯特丹|柏林|慕尼黑|苏黎世|维也纳|罗马|马德里|巴塞罗那|里斯本|斯德哥尔摩|奥斯陆|哥本哈根|赫尔辛基|纽约|波士顿|华盛顿|芝加哥|西雅图|旧金山|洛杉矶|奥斯汀|迈阿密|温哥华|多伦多|蒙特利尔|墨西哥城|圣保罗|布宜诺斯艾利斯|悉尼|墨尔本|奥克兰|开普敦|内罗毕');
 names('Italy|Egypt|India|Brazil|China|Taiwan|Japan|South Korea|Thailand|Malaysia|Philippines|Indonesia|UAE|UK|Ireland|France|Netherlands|Germany|Switzerland|Austria|Spain|Portugal|Sweden|Norway|Denmark|Finland|USA|DC|Canada|Mexico|Argentina|Australia|New Zealand|South Africa|Kenya|United States|United Kingdom|United Arab Emirates|Guangdong|Zhejiang|Sichuan|England|California',
 '意大利|埃及|印度|巴西|中国|中国台湾|日本|韩国|泰国|马来西亚|菲律宾|印度尼西亚|阿联酋|英国|爱尔兰|法国|荷兰|德国|瑞士|奥地利|西班牙|葡萄牙|瑞典|挪威|丹麦|芬兰|美国|哥伦比亚特区|加拿大|墨西哥|阿根廷|澳大利亚|新西兰|南非|肯尼亚|美国|英国|阿联酋|广东|浙江|四川|英格兰|加利福尼亚');
 names('Leaning Tower of Pisa|Giza pyramids|Taj Mahal|Christ the Redeemer|Petronas Twin Towers|Bank of China Tower|Oriental Pearl Tower|Canton Tower|Empire State Building|Elizabeth Tower|Taipei 101|Tokyo Tower|N Seoul Tower|Marina Bay Sands|Temple of Heaven|Osaka Castle|Burj Khalifa|Wat Arun|Eiffel Tower|Brandenburg Gate|Colosseum|Sagrada Família|Canal houses|St. Stephen’s Cathedral|Sydney Opera House|Golden Gate Bridge|Space Needle|Willis Tower|United States Capitol|Hollywood Sign',
@@ -77,6 +77,7 @@ const qualifiedNames = new Map([
 ]);
 const cityShards = new Map();
 export function cityDisplay(place, language=lang()) {
+  if(place?.label==='Rovaniemi, Finnish Lapland') return language==='zh' ? '圣诞老人的拉普兰' : "Santa's Lapland";
   const [name,region] = (place?.label || '').split(',').map(value=>value.trim());
   if(language!=='zh') return name;
   const key=place?.id;

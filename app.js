@@ -197,7 +197,7 @@ function compose(enter = false) {
       </details>
       <details><summary>Choose the flight cities <small>· optional</small></summary>
         <div class="details-body">
-          <label>From <input id="from" autocomplete="off" maxlength="80" placeholder="Rovaniemi, Finnish Lapland"></label>
+          <label>From <input id="from" autocomplete="off" maxlength="80" placeholder="Santa's Lapland"></label>
           <div id="from-matches" class="suggestions"></div>
           <div class="field-actions"><button type="button" id="locate" class="text">Suggest my city</button><button type="button" id="lapland" class="text">Use Lapland</button></div>
           <p id="lookup" class="status" aria-live="polite"></p>
