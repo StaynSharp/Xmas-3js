@@ -343,6 +343,7 @@ test('unlisted /p/<token> private stats route requires STATS_TOKEN and sends noi
   }
   const authedEnv = {...baseEnv, STATS_TOKEN: token};
   assert.equal((await worker.fetch(new Request(ORIGIN + '/p/' + wrong), authedEnv)).status, 404);
+  assert.equal((await worker.fetch(new Request(ORIGIN + '/p/' + wrong + '/data'), authedEnv)).status, 404);
   const ok = await worker.fetch(new Request(ORIGIN + '/p/' + token), authedEnv);
   assert.equal(ok.status, 200);
   assert.equal(ok.headers.get('X-Robots-Tag'), 'noindex, nofollow, noarchive');
@@ -350,7 +351,15 @@ test('unlisted /p/<token> private stats route requires STATS_TOKEN and sends noi
   assert.equal(ok.headers.get('Referrer-Policy'), 'no-referrer');
   assert.equal(ok.headers.get('X-Frame-Options'), 'DENY');
   const html = await ok.text();
-  assert.match(html, /Links made<b>12<\/b>/);
-  assert.match(html, /Gifts opened<b>7<\/b>/);
-  assert.match(html, /25°/);
+  assert.match(html, /<canvas id="globe"/);
+  assert.match(html, /\/private-map\.js/);
+
+  const dataRes = await worker.fetch(new Request(ORIGIN + '/p/' + token + '/data'), authedEnv);
+  assert.equal(dataRes.status, 200);
+  assert.equal(dataRes.headers.get('X-Robots-Tag'), 'noindex, nofollow, noarchive');
+  assert.equal(dataRes.headers.get('Cache-Control'), 'no-store');
+  const data = await dataRes.json();
+  assert.equal(data.totals.link_ready, 12);
+  assert.equal(data.totals.unwrap, 7);
+  assert.deepEqual(data.regions, [{lat: 25, lon: 115, total: 4}]);
 });
