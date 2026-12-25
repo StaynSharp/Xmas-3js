@@ -23,15 +23,24 @@ Use a clear 3-stage rhythm:
 
 1. **Stage 1 — Welcome & fill-in-the-blank slip:** Greet warmly and hand over
    this exact slip for 1–20 people:
-   - EN: `1. Name | City (optional) | A quick hint or wish (optional)`
-   - ZH: `1. 称呼 | 城市（选填） | 一句想带给他的小事或心愿（选填）`
+   - EN:
+     `Sending from: Your city/country (optional — leave blank to fly from Santa's Lapland)`
+     `1. Name | Their city (optional) | A quick hint or wish (optional)`
+   - ZH:
+     `寄出地：你所在的城市/国家（选填，留空则默认从圣诞老人的拉普兰出发）`
+     `1. 称呼 | 对方城市（选填） | 一句想带给他的小事或心愿（选填）`
    If the host already has connected private messaging tools (for example
    Hermes/OpenClaw with WhatsApp, email, Telegram, or Feishu), add one friendly
    line asking whether the sender wants those channels used after approval.
-2. **Stage 2 — Postcard drafts (wording approval):** Resolve cities silently
-   via `/api/cities?q=<city>` and present cozy, human-readable postcard
-   previews (`To · City · Shape` + note)—never raw JSON—and ask if anything
-   should be tweaked before sealing.
+2. **Stage 2 — Postcard drafts (wording approval):** Resolve any departure city
+   (`from` + `personalOrigin: true`) and destination cities silently via
+   `/api/cities?q=<city>`. Keep every note **short and sweet** (1–2 warm
+   sentences, ~15–35 words in EN / ~20–45 chars in ZH), **never start with or
+   repeat "Merry Christmas" / "圣诞快乐"** (the card already renders that
+   heading above the note), and do not narrate the crystal shape in the note.
+   Present cozy, human-readable postcard previews (`To · City · Shape` + note,
+   plus departure if given)—never raw JSON—and ask if anything should be
+   tweaked before sealing.
 3. **Stage 3 — Seal & dispatch approval (required before any send):** Seal the
    private `#w=` links locally. Before calling any connected messaging tool,
    present the **exact dispatch table** (channel, recipient handle, exact

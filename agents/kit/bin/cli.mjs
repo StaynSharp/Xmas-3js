@@ -123,6 +123,22 @@ function parseJson(text) {
   }
 }
 
+function validatePlace(place, path, code) {
+  if (!place || typeof place !== 'object' || Array.isArray(place) ||
+      typeof place.label !== 'string' || !place.label.trim() || place.label.trim().length > 80 ||
+      !Number.isFinite(place.lat) || Math.abs(place.lat) > 90 ||
+      !Number.isFinite(place.lon) || Math.abs(place.lon) > 180 ||
+      (place.id !== undefined && (!Number.isSafeInteger(place.id) || place.id <= 0))) {
+    throw new KitInputError(code, `${path} is invalid`);
+  }
+  return {
+    label: place.label.trim(),
+    lat: place.lat,
+    lon: place.lon,
+    ...(place.id === undefined ? {} : {id: place.id})
+  };
+}
+
 function validateCard(card, index) {
   const path = `cards[${index}]`;
   if (!card || typeof card !== 'object' || Array.isArray(card)) {
@@ -137,29 +153,21 @@ function validateCard(card, index) {
   const shape = card.shape === undefined ? 'star' : card.shape;
   if (!shapes.includes(shape)) throw new KitInputError('invalid-shape', `${path}.shape is not supported`);
   if (card.lang !== 'en' && card.lang !== 'zh') throw new KitInputError('invalid-language', `${path}.lang must be en or zh`);
-  if (card.destination !== undefined) {
-    const destination = card.destination;
-    if (!destination || typeof destination !== 'object' || Array.isArray(destination) ||
-        typeof destination.label !== 'string' || !destination.label.trim() || destination.label.trim().length > 80 ||
-        !Number.isFinite(destination.lat) || Math.abs(destination.lat) > 90 ||
-        !Number.isFinite(destination.lon) || Math.abs(destination.lon) > 180 ||
-        (destination.id !== undefined && (!Number.isSafeInteger(destination.id) || destination.id <= 0))) {
-      throw new KitInputError('invalid-destination', `${path}.destination is invalid`);
-    }
+  if (card.personalOrigin !== undefined && typeof card.personalOrigin !== 'boolean') {
+    throw new KitInputError('invalid-personal-origin', `${path}.personalOrigin must be boolean`);
   }
+  const destination = card.destination === undefined ? undefined : validatePlace(card.destination, `${path}.destination`, 'invalid-destination');
+  const from = card.from === undefined ? undefined : validatePlace(card.from, `${path}.from`, 'invalid-from');
   return {
     to: card.to.trim(),
     note: card.note.trim(),
     shape,
     lang: card.lang,
-    ...(card.destination === undefined ? {} : {
-      destination: {
-        label: card.destination.label.trim(),
-        lat: card.destination.lat,
-        lon: card.destination.lon,
-        ...(card.destination.id === undefined ? {} : {id: card.destination.id})
-      }
-    })
+    ...(from === undefined ? {} : {
+      from,
+      ...(card.personalOrigin === false ? {} : {personalOrigin: true})
+    }),
+    ...(destination === undefined ? {} : {destination})
   };
 }
 
