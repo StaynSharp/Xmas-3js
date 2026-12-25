@@ -10,13 +10,17 @@ const NOW = Date.UTC(2026, 10, 25, 12, 0, 20);
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 const PAYLOAD = {v: 1, iv: 'A'.repeat(16), data: 'a'.repeat(24)};
+const TEST_SECRET = btoa(String.fromCharCode(...new Uint8Array(32).fill(7))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 
 class MemoryStorage {
   #values = new Map();
   #queue = Promise.resolve();
+  alarmAt = null;
 
   async get(key) { return this.#values.get(key); }
   async put(key, value) { this.#values.set(key, value); }
+  async delete(key) { this.#values.delete(key); }
+  async setAlarm(at) { this.alarmAt = at; }
 
   transaction(fn) {
     const result = this.#queue.then(() => fn(this));
@@ -25,7 +29,7 @@ class MemoryStorage {
   }
 }
 
-function app() {
+function app(secret = TEST_SECRET) {
   const objects = new Map();
   const requests = [];
   function object(id) {
@@ -33,6 +37,7 @@ function app() {
     return objects.get(id);
   }
   const env = {
+    GIFT_SECRET: secret,
     GIFTS: {
       idFromName: name => name,
       get(id) {
@@ -69,16 +74,41 @@ async function seedBudget(server, overrides) {
   });
 }
 
-test('a new short link round-trips through the existing browser encryption and reader', async t => {
+test('a new short link round-trips through at-rest encryption, preserves language, and sets 90-day expiry alarm', async t => {
+  let now = NOW;
+  t.mock.method(Date, 'now', () => now);
   const server = app();
   t.mock.method(globalThis, 'fetch', server.request);
-  const link = await makeShortLink({v: 1, to: 'Friend', note: 'Happy holidays'}, ORIGIN);
-  assert.match(new URL(link).searchParams.get('g'), /^[A-Za-z0-9_-]{22}$/);
+  const link = await makeShortLink({v: 1, to: 'Friend', note: 'Happy holidays', lang: 'zh'}, ORIGIN);
+  assert.match(link, /^https:\/\/greeting\.test\/g\/[A-Za-z0-9]{10}$/);
+  const id = new URL(link).pathname.slice(3);
+  const storedRaw = await server.object(id).storage.get('gift');
+  assert.doesNotMatch(storedRaw, /Happy holidays|Friend/);
+  const stored = JSON.parse(storedRaw);
+  assert.equal(stored.v, 2);
+  assert.equal(stored.exp, NOW + 90 * DAY);
+  assert.equal(server.object(id).storage.alarmAt, NOW + 90 * DAY);
+
   const card = await readShortLink(link);
   assert.equal(card.to, 'Friend');
   assert.equal(card.note, 'Happy holidays');
+  assert.equal(card.lang, 'zh');
   assert.equal(server.requests[0], ADMISSION);
-  assert.equal(server.requests[1], server.requests[2]);
+  assert.equal(server.requests[1], id);
+  assert.equal(server.requests[2], id);
+
+  // Expired card returns 404 before alarm fires; alarm deletes it from storage.
+  now = NOW + 90 * DAY + 1;
+  assert.equal((await server.request(PATH + '/' + id)).status, 404);
+  await server.object(id).alarm();
+  assert.equal(await server.object(id).storage.get('gift'), undefined);
+});
+
+test('v2 short links fail closed with 503 when GIFT_SECRET is missing or invalid', async () => {
+  const server = app('');
+  const res = await server.request(PATH, post(JSON.stringify({v: 2, card: {v: 1, to: 'A', note: 'Hi'}, lang: 'en'})));
+  assert.equal(res.status, 503);
+  assert.deepEqual(server.requests, []);
 });
 
 test('existing links stay readable when the new-link allowance is full', async t => {

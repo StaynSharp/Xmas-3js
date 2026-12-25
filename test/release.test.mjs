@@ -28,8 +28,8 @@ test('Han aliases search by script without changing canonical geographic identit
 test('all 100 featured places survive browser search and encryption with both locale settings',async t=>{
   let payload;
   t.mock.method(globalThis,'fetch',async (_,init)=>{
-    if(init.body){payload=JSON.parse(init.body);return Response.json({id:'X'.repeat(22)});}
-    return Response.json(payload);
+    if(init.body){payload=JSON.parse(init.body);return Response.json({id:'X'.repeat(10)});}
+    return Response.json({v:2,card:{...payload.card,lang:payload.lang}});
   });
   let checked=0;
   for(const place of cities){

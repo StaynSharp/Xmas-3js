@@ -5,15 +5,16 @@ import {GiftStore} from '../functions/api/gifts.js';
 
 const origin = 'https://example.test/';
 const id = 'A'.repeat(22);
+const shortId = 'Ab12Cd34Ef';
 const example = origin + '?g=' + id + '#k=' + 'A'.repeat(43);
 const card = {v:1,to:'月',note:'圣诞快乐！'};
 
 test('new links retain only a supported language, legacy links remain readable', async t => {
   let payload;
   t.mock.method(globalThis, 'fetch', async (_, request) => {
-    if (!request.body) return Response.json(payload);
+    if (!request.body) return Response.json({v:2,card:{...payload.card,lang:payload.lang}});
     payload = JSON.parse(request.body);
-    return Response.json({id});
+    return Response.json({id:shortId});
   });
   for (const [lang, expected] of [['zh','zh'],['en','en'],['fr','en']]) {
     const base = origin+'?lang='+lang+'&g=old&tracking=yes#k=old';
@@ -21,10 +22,14 @@ test('new links retain only a supported language, legacy links remain readable',
     assert.equal(inline.search,'?lang='+expected);
     assert.equal(readLink(inline.hash).note,card.note);
     const link = new URL(await makeShortLink(card,base));
-    assert.equal(link.search,'?lang='+expected+'&g='+id);
-    assert.equal((await readShortLink(link)).note,card.note);
-    link.searchParams.delete('lang');
-    assert.equal((await readShortLink(link)).note,card.note);
+    assert.equal(link.pathname,'/g/'+shortId);
+    assert.equal(link.search,'');
+    assert.equal(link.hash,'');
+    assert.equal(payload.v,2);
+    assert.equal(payload.lang,expected);
+    const opened = await readShortLink(link);
+    assert.equal(opened.note,card.note);
+    assert.equal(opened.lang,expected);
   }
   const big = {...card, note:'中'.repeat(500),route:','.repeat(780),ink:Array(8).fill(Array(108).fill(255)),
     from:{label:'東'.repeat(80)},destination:{label:'北'.repeat(80)},to:'月'.repeat(48)};

@@ -96,7 +96,7 @@ export function readLink(hash) {
 }
 
 // Apply the URL size limit only to inline cards, never to decrypted payloads.
-function normalizeCard(card) {
+export function normalizeCard(card) {
   if (card?.v !== 1 || typeof card.to !== 'string' || !card.to.trim() || card.to.length > 48 ||
       typeof card.note !== 'string' || !card.note.trim() || card.note.length > 500) throw giftError('invalid');
   const ink = Array.isArray(card.ink) ? card.ink.slice(0, 8).filter(stroke =>
@@ -154,28 +154,28 @@ async function giftRequest(path, options) {
 }
 
 export async function makeShortLink(card, base = location.href) {
-  if (!crypto.subtle) throw giftError('unavailable');
   // Validate the same card structure accepted by the existing long link reader.
   const normalized = normalizeCard(card);
-  const key = await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const bytes = new TextEncoder().encode(JSON.stringify(normalized));
-  const data = await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
+  const shareLang = (card?.lang === 'zh' || (!card?.lang && new URL(base).searchParams.get('lang') === 'zh')) ? 'zh' : 'en';
   const result = await giftRequest('/api/gifts', {
     method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({v:1,iv:base64Url(iv),data:base64Url(new Uint8Array(data))})
+    body:JSON.stringify({v:2,card:normalized,lang:shareLang})
   });
   const id = result?.id;
-  if (!/^[A-Za-z0-9_-]{22}$/.test(id)) throw giftError('invalid');
-  const rawKey = await crypto.subtle.exportKey('raw',key);
-  const url = shareAddress(base);
-  url.searchParams.set('g',id);
-  url.hash = 'k=' + base64Url(new Uint8Array(rawKey));
-  return url.href;
+  if (!/^[A-Za-z0-9]{10}$/.test(id)) throw giftError('invalid');
+  return new URL('/g/' + id, base).href;
 }
 
 export async function readShortLink(url = location.href) {
   const address = new URL(url);
+  const pathMatch = /^\/g\/([A-Za-z0-9]{10})$/.exec(address.pathname);
+  if (pathMatch) {
+    const payload = await giftRequest('/api/gifts/' + pathMatch[1], {cache:'no-store'});
+    if (payload?.v !== 2 || !payload.card) throw giftError('invalid');
+    const normalized = normalizeCard(payload.card);
+    const cardLang = payload.card.lang === 'zh' || payload.card.lang === 'en' ? {lang:payload.card.lang} : {};
+    return {...normalized, ...cardLang};
+  }
   const id = address.searchParams.get('g');
   if (id === null) return null;
   if (!address.hash.startsWith('#k=') || address.hash.length === 3) throw giftError('missing-key');

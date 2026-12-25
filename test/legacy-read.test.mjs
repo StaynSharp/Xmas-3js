@@ -33,10 +33,14 @@ test('encrypted short-link POST and GET round-trip through GiftStore while PUT/D
     return stores.get(name);
   }
 
+  const TEST_SECRET = btoa(String.fromCharCode(...new Uint8Array(32).fill(9))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
   const allow = {limit: async () => ({success: true})};
+  let assetPath = null;
   const env = {
+    GIFT_SECRET: TEST_SECRET,
     GIFT_WRITE_LIMITER: allow,
     GIFT_READ_LIMITER: allow,
+    ASSETS: {fetch: async req => { assetPath = new URL(req.url).pathname; return new Response('<!doctype html>', {headers: {'Content-Type': 'text/html'}}); }},
     GIFTS: {
       idFromName: name => name,
       get: name => ({fetch: (req, init) => getStore(name).store.fetch(new Request(req, init))})
@@ -45,14 +49,20 @@ test('encrypted short-link POST and GET round-trip through GiftStore while PUT/D
 
   t.mock.method(globalThis, 'fetch', async (input, init) => worker.fetch(new Request(new URL(input, origin), init), env));
 
-  // 1. New encrypted short-link round-trip via POST /api/gifts -> GET /api/gifts/:id
+  // 1. New v2 short-link round-trip via POST /api/gifts -> GET /api/gifts/:id & /g/:id HTML route
   const cardInput = {v: 1, to: 'Wei', note: 'Encrypted short hello!', lang: 'en', shape: 'heart', destination: {id: 1809858, label: 'Guangzhou, Guangdong, China', lat: 23.13, lon: 113.26}};
   const createdUrl = await makeShortLink(cardInput, origin + '/?lang=en');
-  assert.match(createdUrl, /\?lang=en&g=[A-Za-z0-9_-]{22}#k=[A-Za-z0-9_-]{43}$/);
+  assert.match(createdUrl, /^https:\/\/xmas\.staynsharp\.com\/g\/[A-Za-z0-9]{10}$/);
+  assert.equal(createdUrl.length, 40);
+  const pageRes = await worker.fetch(new Request(createdUrl), env);
+  assert.equal(pageRes.status, 200);
+  assert.equal(assetPath, '/');
+  assert.equal(pageRes.headers.get('X-Frame-Options'), 'DENY');
   const roundTripped = await readShortLink(createdUrl);
   assert.equal(roundTripped.to, 'Wei');
   assert.equal(roundTripped.note, 'Encrypted short hello!');
   assert.equal(roundTripped.shape, 'heart');
+  assert.equal(roundTripped.lang, 'en');
   assert.equal(roundTripped.destination.id, 1809858);
 
   // 2. Previously seeded encrypted short-link remains readable.

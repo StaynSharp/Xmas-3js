@@ -84,7 +84,7 @@ export default {
           return withApiHeaders(await recordEvent(request, env));
         }
 
-        // Encrypted short links store ciphertext only; the decryption key stays in #k=.
+        // Short links (/g/<10-char>) encrypt at rest with 90-day expiry; legacy v1 links (?g=<22>#k=<43>) stay readable.
         if (url.pathname === '/api/gifts' || url.pathname.startsWith('/api/gifts/')) {
           if (request.method !== 'GET' && request.method !== 'POST') {
             return apiError(405, { Allow: 'GET, POST' });
@@ -125,6 +125,11 @@ export default {
         }
 
         return apiError(404);
+      }
+
+      if ((request.method === 'GET' || request.method === 'HEAD') && /^\/g\/[A-Za-z0-9]{10}$/.test(url.pathname)) {
+        if (!env?.ASSETS?.fetch) return apiError(404);
+        return withAssetHeaders(await env.ASSETS.fetch(new Request(new URL('/', url), request)));
       }
 
       if (!env?.ASSETS?.fetch) return apiError(404);

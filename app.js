@@ -1,6 +1,6 @@
 import {createLink,openLink} from './portable.js';
 import {measure,measureRegion} from './measurement.js';
-import {lang,t,bindScreen,bindText,bindCityText,cityDisplay,localizedURL,cityQuery} from './i18n.js';
+import {lang,t,bindScreen,bindText,bindCityText,cityDisplay,localizedURL,cityQuery,setLanguage} from './i18n.js';
 import { loadArrival } from './arrival.js';
 import { cities, LAPLAND, cityName, findCities, exactCity, cleanPlace, distance, makeLink, makeShortLink, readShortLink, inkPath, landmarkId } from './greeting.js';
 import { advance, bearing, decodeRoute, encodeRoute, makeTrack, hasCoordinates } from './route.js';
@@ -118,7 +118,7 @@ function mountCity(input, choices, initial, signal) {
       const current = new AbortController();
       search = current;
       try {
-        const response = await fetch('./api/cities?q='+encodeURIComponent(cityQuery(query)),{signal:current.signal});
+        const response = await fetch('/api/cities?q='+encodeURIComponent(cityQuery(query)),{signal:current.signal});
         if (!response.ok) return;
         const matches = await response.json();
         if (!Array.isArray(matches) || current.signal.aborted || selected || input.value.trim() !== query) return;
@@ -215,8 +215,8 @@ function compose(enter = false) {
       <details><summary>A little light after the letter</summary>
         <label>Choose a shape<select id="shape"><option value="star">Star</option><option value="heart">Heart</option><option value="infinity">Infinity</option><option value="initial">Initial</option><option value="tree">Christmas tree</option><option value="snowflake">Snowflake</option><option value="none">No surprise</option></select></label>
       </details>
-      <p class="data-credit">Encrypted short links store ciphertext only—the decryption key stays in your link. We store no contacts or readable messages.</p>
-      <p class="data-credit">City search data by <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="./recipe-data/NOTICE.txt" target="_blank" rel="noopener">Natural Earth / CC BY 4.0</a></p>
+      <p class="data-credit">Short links are encrypted at rest and auto-deleted after 90 days. We never store contacts or emails.</p>
+      <p class="data-credit">City search data by <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="/recipe-data/NOTICE.txt" target="_blank" rel="noopener">Natural Earth / CC BY 4.0</a></p>
       <button class="button" type="submit">Wrap the card</button>
     </form>
     </dialog>
@@ -336,7 +336,7 @@ function compose(enter = false) {
     controller.signal.addEventListener('abort',abortLookup,{once:true});
     const timer = setTimeout(abortLookup,4000);
     try {
-      const response = await fetch('./api/location', {signal:lookup.signal});
+      const response = await fetch('/api/location', {signal:lookup.signal});
       if (!response.ok) throw new Error('No city');
       const place = cleanPlace(await response.json());
       if (!place || !button.isConnected) return;
@@ -479,8 +479,12 @@ function share(card) {
   mountScenery(art,'wrapped');
   let url;
   const linkField = $('#link');
+  const isShortPath = link => {
+    try { return /^\/g\/[A-Za-z0-9]{10}$/.test(new URL(link).pathname); } catch { return false; }
+  };
   function refreshLanguage() {
-    if (url) url = linkField.value = localizedURL(url);
+    if (url && isShortPath(url)) prepare();
+    else if (url) url = linkField.value = localizedURL(url);
     bakePostcard();
   }
   window.addEventListener('greeting-language',refreshLanguage);
@@ -490,7 +494,7 @@ function share(card) {
   const copyButton = $('#copy');
   function ready(link, message) {
     if (!linkField.isConnected) return;
-    url = linkField.value = localizedURL(link);
+    url = linkField.value = isShortPath(link) ? link : localizedURL(link);
     shareButton.disabled = copyButton.disabled = false;
     bindText(shareButton,isWeChat()?'Copy link for WeChat':'Share greeting');
     bindText(copyButton,'Copy link');
@@ -499,13 +503,14 @@ function share(card) {
   async function prepare() {
     shareButton.disabled = copyButton.disabled = true;
     label('#share-status','Preparing your short link…');
-    const snapshot=JSON.stringify(card);
+    const currentLang = lang();
+    const snapshot=JSON.stringify({...card,lang:currentLang});
     let entry=savedLinks.get(card);
     if(entry?.snapshot!==snapshot){
-      const payload={...card,shape:card.shape||'star'};
+      const payload={...card,shape:card.shape||'star',lang:currentLang};
       entry={snapshot,link:makeShortLink(payload,location.href)
         .then(shortUrl=>({url:shortUrl,short:true}))
-        .catch(()=>createLink({...payload,lang:lang()},location.href).then(fullUrl=>({url:fullUrl,short:false})))
+        .catch(()=>createLink({...payload,lang:currentLang},location.href).then(fullUrl=>({url:fullUrl,short:false})))
         .catch(()=>({url:makeLink(payload,location.href),short:false}))};
       savedLinks.set(card,entry);
     }
@@ -655,7 +660,7 @@ function receive(card, opened = false, preview = false, alreadyRead = false) {
     teardown = () => { cancelAnimationFrame(frame); removeLight?.(); stopSound(); };
     if (!preview) on('#reply', () => {
       measure('reply');
-      history.pushState({writing:true},'',location.pathname+'?window=1&lang='+lang());
+      history.pushState({writing:true},'','/?window=1&lang='+lang());
       draft = { to:'',note:'',ink:[],from:LAPLAND,destination:null };
       compose(true);
     });
@@ -710,7 +715,7 @@ function requestLandmark(card) {
   const pending = {value:null};
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(),18000);
-  pending.response = fetch('./api/landmark?'+query,{signal:controller.signal})
+  pending.response = fetch('/api/landmark?'+query,{signal:controller.signal})
     .then(response => response.ok ? response.json() : null)
     .then(result => {
       if (typeof result?.label === 'string' && Array.isArray(result.parts) && result.parts.length) pending.value=result;
@@ -922,12 +927,17 @@ let routeVersion = 0;
 async function route() {
   const version = ++routeVersion;
   try {
-    const stored=new URL(location.href).searchParams.has('g');
+    const currentUrl = new URL(location.href);
+    const hasShortPath = /^\/g\/[A-Za-z0-9]{10}$/.test(currentUrl.pathname);
+    const stored = hasShortPath || currentUrl.searchParams.has('g');
     if (stored) show('<section class="screen"><div class="bottom"><p role="status">Opening your card…</p></div></section>');
     const card = stored
       ? await readShortLink(location.href)
       : await openLink(location.hash);
     if (version !== routeVersion) return;
+    if (hasShortPath && (card?.lang === 'zh' || card?.lang === 'en') && !currentUrl.searchParams.has('lang')) {
+      setLanguage(card.lang);
+    }
     if(card && history.state?.returnToLetter)receive(card,true,false,true);
     else if (card) beginDelivery(card);
     else if(new URL(location.href).searchParams.has('window')) home();
