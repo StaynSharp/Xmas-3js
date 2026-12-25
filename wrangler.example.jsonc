@@ -40,7 +40,7 @@
     {
       "name": "GIFT_WRITE_LIMITER",
       "namespace_id": "1002",
-      "simple": { "limit": 15, "period": 60 }
+      "simple": { "limit": 30, "period": 60 }
     },
     {
       "name": "GIFT_READ_LIMITER",

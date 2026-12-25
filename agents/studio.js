@@ -1,5 +1,5 @@
 import {createLink,shapes} from '../portable.js';
-import {cities,cleanPlace} from '../greeting.js';
+import {cities,cleanPlace,makeShortLink} from '../greeting.js';
 import {measure} from '../measurement.js';
 const $=id=>document.getElementById(id);
 const zh=new URL(location.href).searchParams.get('lang')==='zh';
@@ -30,7 +30,7 @@ Stage 1 — Welcome & blank slip: Greet me warmly and hand me this exact fill-in
 
 Stage 2 — Postcard drafts (first approval): Silently resolve any departure city (from) and destination cities via GET https://xmas.staynsharp.com/api/cities?q=CITY. Write short, sweet notes using only what I shared—1–2 warm sentences (~15–35 words), NO filler, do NOT start with or repeat "Merry Christmas" (the card already prints "For <Name> / Merry Christmas" right above your note!), and do NOT narrate or explain the crystal shape in the note. Show each card as a clean, human-readable postcard preview (To · City · Shape + note, plus departure if given)—never raw JSON. Before sealing, do one quick double-check for any recipient missing a destination city (e.g., "Before I seal these, I still don't have a city for [names]—want to add one so Santa flies over their skyline, or leave it as snowy Lapland?"). Ask: "Want to tweak any line, or shall I seal the envelopes?"
 
-Stage 3 — Seal & send approval (second approval before any send): Once I approve the letters, seal each private #w= link silently using the 6-line recipe in /llms.txt (attach from: {id, label, lat, lon} and personalOrigin: true when I gave a departure city; omit from to default to Lapland). If you cannot run code, give me one clean JSON paste block for https://xmas.staynsharp.com/agents/#batch.
+Stage 3 — Seal & send approval (second approval before any send): Once I approve the letters, seal each card into a short 40-char link (https://xmas.staynsharp.com/g/<id>) via POST https://xmas.staynsharp.com/api/gifts using the recipe in /llms.txt (attach from: {id, label, lat, lon} and personalOrigin: true when I gave a departure city; omit from to default to Lapland). Do NOT hand me a huge #w= URL unless /api/gifts is unreachable or I explicitly ask for an offline link. If you cannot make HTTP requests, give me one clean JSON paste block for https://xmas.staynsharp.com/agents/#batch so the page creates short links for me.
 - If you can send via connected private messaging tools: do NOT send yet. First show the exact dispatch table (Channel · Recipient handle · Exact message · Exact link) and wait for my explicit "Approve & send" confirmation for that batch.
 - Otherwise: hand me each ready-to-paste message and private link.
 
@@ -48,7 +48,7 @@ Silent guardrails (never recite to me): Never search memory, past chats, or cont
 
 第 2 步 — 明信片草稿（第一次确认）：在后台静默调用 GET https://xmas.staynsharp.com/api/cities?q=城市 解析寄出地与对方城市坐标。只用我亲口提到的细节写简短温柔的祝福——1 到 2 句（约 20–45 字），不凑字数；**不要写「圣诞快乐 / Merry Christmas」**（贺卡正文上方已自带标题）；也不要在正文里解释雪花形状。用好看的明信片样式逐封给我看（收件人 · 城市 · 雪花形状 + 正文，若有寄出地一并标注），不要甩给我一堆 JSON。封口前，若有任何收件人还没填城市，请顺手多确认一轮（例如：「封口前再确认一下，[名字] 还没填所在城市——要补上让雪橇飞过那座城吗，还是保持默认雪夜拉普兰？」）。然后问我：「哪句想改改，还是可以准备封口了？」
 
-第 3 步 — 封口与寄送确认（发消息前必须再确认一次）：我点头后，用 /llms.txt 里的 6 行脚本在后台生成专属 #w= 链接（若我填了寄出地，请附带 from: {id, label, lat, lon} 与 personalOrigin: true；留空则默认从拉普兰出发）。如果你不能运行代码，就给我一个干净的 JSON 粘贴块去 https://xmas.staynsharp.com/agents/#batch 生成。
+第 3 步 — 封口与寄送确认（发消息前必须再确认一次）：我点头后，按 /llms.txt 里的 5 行脚本调用 POST https://xmas.staynsharp.com/api/gifts 为每封信生成 40 位短链接（https://xmas.staynsharp.com/g/<id>；若我填了寄出地，请附带 from: {id, label, lat, lon} 与 personalOrigin: true；留空则默认拉普兰）。除非接口连不上或我明确要求离线链接，**不要**给我一长串 #w= 链接。如果你不能发网络请求，就给我一个干净的 JSON 粘贴块去 https://xmas.staynsharp.com/agents/#batch 自动生成短链接。
 - 如果你已连接私聊发送工具：先别发！把最终投递清单完整列给我确认（发送渠道 · 对方账号/备注 · 完整文案 · 专属链接），等我明确说「确认寄出」后再一次性发送。
 - 如果没有发送工具：直接把每封可直接复制发送的文案和专属链接递给我。
 
@@ -128,7 +128,7 @@ $('create').onclick=async()=>{
    const items=JSON.parse($('drafts').value.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,''));
    if(!Array.isArray(items)||!items.length||items.length>20)throw Error(tr('Use 1–20 drafts.','每次可写 1 至 20 封。'));
    const rows=await Promise.all(items.map((item,i)=>parse(item,i)));
-   const urls=await Promise.all(rows.map(card=>createLink(card,location.href)));
+   const urls=await Promise.all(rows.map(card=>makeShortLink({...card,v:1},location.href).catch(()=>createLink(card,location.href))));
    if(id!==version)return;
    rows.forEach((row,i)=>{
      const url=urls[i],a=document.createElement('article'),name=document.createElement('strong'),note=document.createElement('p'),actions=document.createElement('div'),preview=document.createElement('a'),btn=document.createElement('button'),status=document.createElement('span');

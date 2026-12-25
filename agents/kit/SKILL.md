@@ -43,10 +43,14 @@ Use a clear 3-stage rhythm:
    double-check for any recipient missing a destination city** (offer to add
    their city so Santa flies over their skyline, or leave it as snowy Lapland)
    and ask if anything should be tweaked before sealing.
-3. **Stage 3 — Seal & dispatch approval (required before any send):** Seal the
-   private `#w=` links locally. Before calling any connected messaging tool,
-   present the **exact dispatch table** (channel, recipient handle, exact
-   message, exact link) and wait for the sender's explicit one-batch approval.
+3. **Stage 3 — Seal & dispatch approval (required before any send):** Seal each
+   card into a short 40-char link (`https://xmas.staynsharp.com/g/<id>`) via
+   `POST https://xmas.staynsharp.com/api/gifts` (`{"v":2,"card":{...},"lang":"en"|"zh"}`)
+   when online. Fall back to the local offline `#w=` CLI only when `/api/gifts`
+   is unreachable or the sender explicitly requests an offline link. Before
+   calling any connected messaging tool, present the **exact dispatch table**
+   (channel, recipient handle, exact message, exact short link) and wait for the
+   sender's explicit one-batch approval.
 
 ## Copy prompt
 

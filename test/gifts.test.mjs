@@ -139,7 +139,7 @@ test('concurrent allocations share the last minute slot', async t => {
 test('a client at the short-link burst limit receives a retry time without storing raw IPs', async t => {
   t.mock.method(Date, 'now', () => NOW);
   const server = app();
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 0; i < 25; i += 1) {
     assert.equal((await server.request(PATH, post())).status, 201);
   }
   const denied = await server.request(PATH, post());

@@ -11,14 +11,15 @@ try{
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on('request',r=>{
-  if(r.url().includes('/api/gifts')||r.url().includes('TestOnly')||r.postData())errors.push('unexpected payload');
+  if(r.url().includes('TestOnly')||(r.url().includes('/api/event/')&&r.postData()))errors.push('unexpected payload');
  });
  if(base.startsWith('https:'))await p.route('**/api/event/**',route=>route.fulfill({status:204}));
+ const isCardUrl=(u,lang)=>/\/g\/[A-Za-z0-9]{10}$/.test(u)||u.includes(`?lang=${lang}#w=`);
  const shot=async n=>p.screenshot({path:out+'/'+n+'.png'});
  await p.goto(base+'agents/?lang=zh');await p.waitForSelector('html[lang="zh"]');await shot('agent-zh');
  await p.click('#sample');await p.click('#create');await p.waitForSelector('article a');assert.equal(await p.locator('article').count(),2);
  const urls=await p.locator('article a').evaluateAll(nodes=>nodes.map(a=>a.href));
- assert.ok(urls[1].includes('?lang=zh#w='));
+ assert.ok(isCardUrl(urls[1],'zh'), urls[1]);
  const arr=Array.from({length:21},(_,i)=>({to:'TestOnly'+i,note:'TestOnly!',lang:'en'}));
  await p.fill('#drafts',JSON.stringify(arr));await p.click('#create');assert.equal(await p.locator('article').count(),0);
  await p.fill('#drafts',JSON.stringify(arr.slice(1)));await p.click('#create');await p.waitForSelector('article:nth-child(20)');
@@ -27,7 +28,7 @@ try{
  await p.fill('#drafts',JSON.stringify([{to:'TestOnly',note:'Kyoto snow!',lang:'en',city:'Kyoto'},{to:'小陈',note:'成都下雪啦',lang:'zh',city:'成都'}]));
  await p.click('#create');await p.waitForSelector('article:nth-child(2) a');
  const geoUrls=await p.locator('article a').evaluateAll(nodes=>nodes.map(a=>a.href));
- assert.ok(geoUrls[0].includes('?lang=en#w=')&&geoUrls[1].includes('?lang=zh#w='));
+ assert.ok(isCardUrl(geoUrls[0],'en')&&isCardUrl(geoUrls[1],'zh'), JSON.stringify(geoUrls));
  const titles=await p.locator('article strong').allInnerTexts();
  assert.ok(titles[0].includes('Kyoto')&&titles[1].includes('Chengdu'), 'Expected GeoNames resolution: '+JSON.stringify(titles));
  await p.click('#clear');
